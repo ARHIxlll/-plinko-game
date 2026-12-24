@@ -16,6 +16,7 @@ html,body{width:100%;height:100%;background:#110622;color:#fff;font-family:sans-
 .cd{background:#2a1252;border:2px solid #7b3fe4;border-radius:14px;padding:14px;text-align:center}
 .it{display:flex;justify-content:space-between;align-items:center;background:#1e0d3b;border:1px solid #4e268c;padding:12px;border-radius:12px}
 .it.c{border:2px solid #00f0ff;background:#28124f}
+.tabs{display:flex;gap:8px}.tab{flex:1;padding:10px;background:#241047;border:1px solid #592b9e;color:#fff;border-radius:10px;font-weight:bold;font-size:13px}.tab.on{background:#ff007f;border-color:#ff66b2}
 .cta{padding:14px;background:linear-gradient(90deg,#ffea00,#ff9900);color:#140826;font-size:17px;font-weight:900;border:none;border-radius:14px;margin:12px 16px}
 .pr{flex:1;margin:0 8px;background:#120624;height:22px;border-radius:11px;border:2px solid #5b2c98;position:relative;overflow:hidden}
 .fl{height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#ff007f)}
@@ -35,8 +36,15 @@ html,body{width:100%;height:100%;background:#110622;color:#fff;font-family:sans-
 <div id="mS" class="scr on">
   <div class="top"><button class="bs" onclick="oM('rM')">🏆 Топ</button><div class="st">⭐ <span id="sV">150</span></div><button class="bs" onclick="oM('iM')">ℹ️</button></div>
   <div class="bd">
-    <div class="cd"><b style="color:#ffea00;font-size:18px">ЛИГА КОНСТРУКТОРА</b><p style="font-size:12px;color:#b89ce6;margin-top:4px">Проходи раунды и улучшай доску</p></div>
-    <div id="tL" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="tabs"><button id="t1" class="tab on" onclick="sT(1)">Лига Бесконечности</button><button id="t2" class="tab" onclick="sT(2)">Испытания дня</button></div>
+    <div id="v1">
+      <div class="cd"><b style="color:#ffea00;font-size:18px">ЛИГА КОНСТРУКТОРА</b><p style="font-size:12px;color:#b89ce6;margin-top:4px">Проходи раунды и улучшай доску</p></div>
+      <div id="tL" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+    </div>
+    <div id="v2" style="display:none">
+      <div class="cd"><b style="color:#ffea00">ИСПЫТАНИЕ ДНЯ</b><p style="font-size:12px;color:#b89ce6;margin-top:4px">Набери 100 000 очков и получи +300 ⭐</p></div>
+      <div class="it c" style="margin-top:10px"><div><b>Цель: 100 000 очков</b><div style="font-size:12px;color:#aaa">За один забег</div></div><b style="color:#00f0ff">+300 ⭐</b></div>
+    </div>
   </div>
   <button class="cta" onclick="go()">ИГРАТЬ</button>
 </div>
@@ -55,51 +63,247 @@ html,body{width:100%;height:100%;background:#110622;color:#fff;font-family:sans-
 <div id="rM" class="md"><div class="mb"><h3 style="color:#ffea00;margin-bottom:10px">🏆 РЕЙТИНГ</h3><div id="rL" style="margin-bottom:12px"></div><button class="cta" style="width:100%;margin:0" onclick="cM('rM')">ЗАКРЫТЬ</button></div></div>
 <div id="iM" class="md"><div class="mb"><h3 style="color:#ffea00;margin-bottom:10px">ПРАВИЛА</h3><p style="font-size:13px;margin-bottom:12px">Набери цель раунда шарами, а затем выбери 1 из 3 карточек апгрейдов снизу.</p><button class="cta" style="width:100%;margin:0" onclick="cM('iM')">ПОНЯТНО</button></div></div>
 <script>
-const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
-let sv=JSON.parse(localStorage.getItem('p3')||'{"st":150,"best":0,"lvl":1}');
-function svD(){localStorage.setItem('p3',JSON.stringify(sv));}
-function oM(i){if(i==='rM')dR();document.getElementById(i).classList.add('on');}
-function cM(i){document.getElementById(i).classList.remove('on');}
-function uM(){
-  document.getElementById('sV').innerText=sv.st;
-  const l=document.getElementById('tL');l.innerHTML='';
-  for(let i=0;i<4;i++){let n=sv.lvl+i,d=document.createElement('div');d.className='it'+(i===0?' c':'');d.innerHTML='<div><b>Турнир '+n+'</b><div style="font-size:12px;color:#aaa">Награда: +'+(n*50)+' ⭐</div></div><b style="color:#00f0ff">'+(i===0?'Играть':'Замок')+'</b>';l.appendChild(d);}
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+let sv = JSON.parse(localStorage.getItem('p5') || '{"st":150,"best":0,"lvl":1}');
+function svD() { localStorage.setItem('p5', JSON.stringify(sv)); }
+function oM(i) { if (i === 'rM') dR(); document.getElementById(i).classList.add('on'); }
+function cM(i) { document.getElementById(i).classList.remove('on'); }
+
+function sT(n) {
+  document.getElementById('t1').classList.toggle('on', n === 1);
+  document.getElementById('t2').classList.toggle('on', n === 2);
+  document.getElementById('v1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('v2').style.display = n === 2 ? 'block' : 'none';
 }
-function dR(){
-  const a=new Array({n:'Денис К.',s:716675},{n:'Дмитрий Н.',s:550825},{n:'Роман М.',s:312400},{n:'Ты (Игрок)',s:sv.best},{n:'Алексей В.',s:25000});a.sort((x,y)=>y.s-x.s);
-  const b=document.getElementById('rL');b.innerHTML='';a.forEach((p,i)=>{let r=document.createElement('div');r.className='lr';r.innerHTML='<span>'+(i+1)+'. '+p.n+'</span><b>'+p.s+'</b>';b.appendChild(r);});
+
+function uM() {
+  document.getElementById('sV').innerText = sv.st;
+  const l = document.getElementById('tL');
+  l.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    let n = sv.lvl + i, d = document.createElement('div');
+    d.className = 'it' + (i === 0 ? ' c' : '');
+    d.innerHTML = '<div><b>Турнир ' + n + '</b><div style="font-size:12px;color:#aaa">Награда: +' + (n * 50) + ' ⭐</div></div><b style="color:#00f0ff">' + (i === 0 ? 'Играть' : 'Замок') + '</b>';
+    l.appendChild(d);
+  }
 }
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let rnd=1,rSc=0,rGl=15000,totSc=0,maxB=5,bLeft=5,mult=1,en=4,st='PLAY',selC=-1,erC=0;
-const balls=new Array(),pegs=new Array(),walls=new Array(),cards=new Array();
-let slots=new Array(1000,5000,1000,10000,1000,5000,1000);
-const ups=new Array({id:'wl',ic:'📐',t:'Стена Вправо'},{id:'wr',ic:'📐',t:'Стена Влево'},{id:'sp',ic:'🎰',t:'Слот +5000'},{id:'gp',ic:'🌟',t:'Золотой пин'},{id:'er',ic:'🧽',t:'Убрать 3 пина'},{id:'eb',ic:'🔵',t:'+1 Шар'});
-function go(){
-  rnd=1;rSc=0;rGl=15000;totSc=0;maxB=5;bLeft=5;mult=1;en=4;st='PLAY';selC=-1;
-  slots=new Array(1000,5000,1000,10000,1000,5000,1000);balls.length=0;pegs.length=0;walls.length=0;
-  for(let r=0;r<7;r++){let c=r%2===0?7:6,ox=(cv.width-(c-1)*46)/2;for(let j=0;j<c;j++)pegs.push({x:ox+j*46,y:75+r*42,r:5,h:0,g:false});}
-  walls.push({x1:30,y1:100,x2:80,y2:135},{x1:cv.width-30,y1:100,x2:cv.width-80,y2:135});
-  gC();uG();document.getElementById('mS').classList.remove('on');document.getElementById('gS').classList.add('on');
+
+function dR() {
+  const a = [
+    { n: 'Денис К.', s: 716675 },
+    { n: 'Дмитрий Н.', s: 550825 },
+    { n: 'Ты (Игрок)', s: sv.best },
+    { n: 'Алексей В.', s: 25000 }
+  ];
+  a.sort((x, y) => y.s - x.s);
+  const b = document.getElementById('rL');
+  b.innerHTML = '';
+  a.forEach((p, i) => {
+    let r = document.createElement('div');
+    r.className = 'lr';
+    r.innerHTML = '<span>' + (i + 1) + '. ' + p.n + '</span><b>' + p.s + '</b>';
+    b.appendChild(r);
+  });
 }
-function endG(){cM('pM');if(totSc>sv.best)sv.best=totSc;sv.st+=Math.floor(totSc/5000)+20;sv.lvl++;svD();document.getElementById('gS').classList.remove('on');document.getElementById('mS').classList.add('on');uM();}
-function nxM(){if(bLeft<maxB)return;mult=mult===1?2:(mult===2?5:1);document.getElementById('mB').innerText='Ставка: '+mult+'X';}
-function gC(){
-  cards.length=0;for(let i=0;i<3;i++)cards.push(ups.at(Math.floor(Math.random()*ups.length)));
-  const r=document.getElementById('cR');r.innerHTML='';
-  cards.forEach((c,i)=>{let d=document.createElement('div');d.className='uc'+(selC===i?' s':'');d.innerHTML='<div style="font-size:20px">'+c.ic+'</div><div style="font-size:11px;font-weight:bold">'+c.t+'</div>';d.onclick=()=>pC(i);r.appendChild(d);});
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let rnd = 1, rSc = 0, rGl = 15000, totSc = 0, maxB = 5, bLeft = 5, mult = 1, en = 4, st = 'PLAY', selC = -1, erC = 0;
+let balls = [], pegs = [], walls = [], cards = [];
+let slots =;
+const ups = [
+  { id: 'wl', ic: '📐', t: 'Стена Вправо' },
+  { id: 'wr', ic: '📐', t: 'Стена Влево' },
+  { id: 'sp', ic: '🎰', t: 'Слот +5000' },
+  { id: 'gp', ic: '🌟', t: 'Золотой пин' },
+  { id: 'er', ic: '🧽', t: 'Убрать 3 пина' },
+  { id: 'eb', ic: '🔵', t: '+1 Шар' }
+];
+
+function go() {
+  rnd = 1; rSc = 0; rGl = 15000; totSc = 0; maxB = 5; bLeft = 5; mult = 1; en = 4; st = 'PLAY'; selC = -1;
+  slots =;
+  balls = []; pegs = []; walls = [];
+  for (let r = 0; r < 7; r++) {
+    let c = r % 2 === 0 ? 7 : 6, ox = (cv.width - (c - 1) * 46) / 2;
+    for (let j = 0; j < c; j++) pegs.push({ x: ox + j * 46, y: 75 + r * 42, r: 5, h: 0, g: false });
+  }
+  walls.push({ x1: 30, y1: 100, x2: 80, y2: 135 }, { x1: cv.width - 30, y1: 100, x2: cv.width - 80, y2: 135 });
+  gC(); uG();
+  document.getElementById('mS').classList.remove('on');
+  document.getElementById('gS').classList.add('on');
 }
-function rr(){if(en<2){oM('bM');return;}en-=2;gC();uG();}
-function pC(i){
-  if(st!=='UP'){document.getElementById('hB').innerText='СНАЧАЛА ДОКИДАЙ ВСЕ ШАРЫ!';return;}
-  selC=i;gC();let c=cards.at(i);
-  if(c.id==='eb'){maxB++;nxR();}else if(c.id==='wl'||c.id==='wr'){st='PW';document.getElementById('hB').innerText='ТАПНИ ПО ПОЛЮ ДЛЯ СТЕНЫ';}
-  else if(c.id==='sp'){st='PS';document.getElementById('hB').innerText='НАЖМИ НА ЛУНКУ ВНИЗУ';}else if(c.id==='gp'){st='PG';document.getElementById('hB').innerText='НАЖМИ НА ШТЫРЁК';}
-  else if(c.id==='er'){st='ER';erC=3;document.getElementById('hB').innerText='УДАЛИ 3 ШТЫРЬКА';}
+
+function endG() {
+  cM('pM');
+  if (totSc > sv.best) sv.best = totSc;
+  sv.st += Math.floor(totSc / 5000) + 20;
+  sv.lvl++;
+  svD();
+  document.getElementById('gS').classList.remove('on');
+  document.getElementById('mS').classList.add('on');
+  uM();
 }
-function nxR(){selC=-1;rnd++;rSc=0;rGl=Math.floor(rGl*1.6);bLeft=maxB;st='PLAY';gC();uG();document.getElementById('hB').innerText='РАУНД '+rnd+'! БРОСАЙ ШАРЫ';}
-function uG(){
-  document.getElementById('rN').innerText=rnd;document.getElementById('rS').innerText=rSc;document.getElementById('rG').innerText=rGl;document.getElementById('tS').innerText=totSc;document.getElementById('eV').innerText=en;
-  document.getElementById('pF').style.width=Math.min(100,(rSc/rGl)*100)+'%';let s='';for(let i=0;i<maxB;i++)s+=i<bLeft?'🔵':'⚫';document.getElementById('bI').innerText=s;
+
+function nxM() {
+  if (bLeft < maxB) return;
+  mult = mult === 1 ? 2 : (mult === 2 ? 5 : 1);
+  document.getElementById('mB').innerText = 'Ставка: ' + mult + 'X';
 }
-cv.addEventListener('pointerdown',e=>{
-  const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*(cv.width/rc.width),y=(e.clientY-rc.top)*(cv.height/rc.height);
+
+function gC() {
+  cards = [];
+  for (let i = 0; i < 3; i++) cards.push(ups[Math.floor(Math.random() * ups.length)]);
+  const r = document.getElementById('cR');
+  r.innerHTML = '';
+  cards.forEach((c, i) => {
+    let d = document.createElement('div');
+    d.className = 'uc' + (selC === i ? ' s' : '');
+    d.innerHTML = '<div style="font-size:20px">' + c.ic + '</div><div style="font-size:11px;font-weight:bold">' + c.t + '</div>';
+    d.onclick = () => pC(i);
+    r.appendChild(d);
+  });
+}
+
+function rr() { if (en < 2) { oM('bM'); return; } en -= 2; gC(); uG(); }
+
+function pC(i) {
+  if (st !== 'UP') { document.getElementById('hB').innerText = 'СНАЧАЛА ДОКИДАЙ ВСЕ ШАРЫ!'; return; }
+  selC = i; gC();
+  let c = cards[i];
+  if (c.id === 'eb') { maxB++; nxR(); }
+  else if (c.id === 'wl' || c.id === 'wr') { st = 'PW'; document.getElementById('hB').innerText = 'ТАПНИ ПО ПОЛЮ ДЛЯ СТЕНЫ'; }
+  else if (c.id === 'sp') { st = 'PS'; document.getElementById('hB').innerText = 'НАЖМИ НА ЛУНКУ ВНИЗУ'; }
+  else if (c.id === 'gp') { st = 'PG'; document.getElementById('hB').innerText = 'НАЖМИ НА ШТЫРЁК'; }
+  else if (c.id === 'er') { st = 'ER'; erC = 3; document.getElementById('hB').innerText = 'УДАЛИ 3 ШТЫРЬКА'; }
+}
+
+function nxR() {
+  selC = -1; rnd++; rSc = 0; rGl = Math.floor(rGl * 1.6); bLeft = maxB; st = 'PLAY';
+  gC(); uG();
+  document.getElementById('hB').innerText = 'РАУНД ' + rnd + '! БРОСАЙ ШАРЫ';
+}
+
+function uG() {
+  document.getElementById('rN').innerText = rnd;
+  document.getElementById('rS').innerText = rSc;
+  document.getElementById('rG').innerText = rGl;
+  document.getElementById('tS').innerText = totSc;
+  document.getElementById('eV').innerText = en;
+  document.getElementById('pF').style.width = Math.min(100, (rSc / rGl) * 100) + '%';
+  let s = '';
+  for (let i = 0; i < maxB; i++) s += i < bLeft ? '🔵' : '⚫';
+  document.getElementById('bI').innerText = s;
+}
+
+cv.addEventListener('pointerdown', e => {
+  const rc = cv.getBoundingClientRect();
+  const x = (e.clientX - rc.left) * (cv.width / rc.width);
+  const y = (e.clientY - rc.top) * (cv.height / rc.height);
+  if (st === 'PLAY' && bLeft > 0) {
+    bLeft--; uG();
+    balls.push({ x: Math.max(30, Math.min(cv.width - 30, x)), y: 25, vx: (Math.random() - .5) * 1.2, vy: 0, r: 8, b: false });
+  } else if (st === 'PW') {
+    let c = cards[selC];
+    if (c.id === 'wl') walls.push({ x1: x - 26, y1: y - 15, x2: x + 26, y2: y + 15 });
+    else walls.push({ x1: x + 26, y1: y - 15, x2: x - 26, y2: y + 15 });
+    nxR();
+  } else if (st === 'PS') {
+    let idx = Math.floor(x / (cv.width / slots.length));
+    if (idx >= 0 && idx < slots.length) { slots[idx] += 5000; nxR(); }
+  } else if (st === 'PG') {
+    pegs.forEach(p => { if (Math.hypot(p.x - x, p.y - y) < 25) { p.g = true; nxR(); } });
+  } else if (st === 'ER') {
+    for (let i = 0; i < pegs.length; i++) {
+      if (Math.hypot(pegs[i].x - x, pegs[i].y - y) < 25) {
+        pegs.splice(i, 1); erC--;
+        if (erC <= 0) nxR();
+        else document.getElementById('hB').innerText = 'ОСТАЛОСЬ УДАЛИТЬ: ' + erC;
+        break;
+      }
+    }
+  }
+});
+
+function loop() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(20, 185); ctx.lineTo(cv.width - 20, 185); ctx.stroke();
+
+  ctx.lineWidth = 6;
+  walls.forEach(w => { ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke(); });
+
+  pegs.forEach(p => {
+    if (p.h > 0) p.h -= .05;
+    ctx.fillStyle = p.h > 0 ? '#fff' : (p.g ? '#ffd700' : '#a882ff');
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r + p.h * 2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  let sw = cv.width / slots.length;
+  slots.forEach((v, i) => {
+    ctx.fillStyle = v >= 10000 ? '#ff007f' : (v >= 5000 ? '#0088ff' : '#3a1c6e');
+    ctx.fillRect(i * sw + 2, cv.height - 42, sw - 4, 38);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(v * mult, i * sw + sw / 2, cv.height - 19);
+  });
+
+  for (let i = balls.length - 1; i >= 0; i--) {
+    let b = balls[i];
+    b.vy += .24; b.x += b.vx; b.y += b.vy;
+    if (b.x < b.r) { b.x = b.r; b.vx *= -.7; }
+    if (b.x > cv.width - b.r) { b.x = cv.width - b.r; b.vx *= -.7; }
+    if (!b.b && Math.abs(b.y - 185) < 6) b.b = true;
+
+    walls.forEach(w => {
+      let dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+      let t = Math.max(0, Math.min(1, ((b.x - w.x1) * dx + (b.y - w.y1) * dy) / (dx * dx + dy * dy)));
+      let px = w.x1 + t * dx, py = w.y1 + t * dy, d = Math.hypot(b.x - px, b.y - py);
+      if (d < b.r + 4) {
+        let nx = (b.x - px) / d, ny = (b.y - py) / d, dot = b.vx * nx + b.vy * ny;
+        b.vx -= 1.7 * dot * nx; b.vy -= 1.7 * dot * ny;
+        b.x = px + nx * (b.r + 5); b.y = py + ny * (b.r + 5);
+      }
+    });
+
+    pegs.forEach(p => {
+      let dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+      if (d < b.r + p.r) {
+        p.h = 1;
+        if (p.g) { rSc += 2000 * mult; totSc += 2000 * mult; uG(); }
+        let a = Math.atan2(dy, dx), sp = Math.hypot(b.vx, b.vy) * .65;
+        b.vx = Math.cos(a) * sp + (Math.random() - .5) * .7;
+        b.vy = Math.sin(a) * sp;
+        b.x += Math.cos(a) * (b.r + p.r - d);
+        b.y += Math.sin(a) * (b.r + p.r - d);
+      }
+    });
+
+    ctx.fillStyle = b.b ? '#ff00ff' : '#00f0ff';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+
+    if (b.y > cv.height - 42) {
+      let idx = Math.floor(b.x / sw);
+      if (idx >= 0 && idx < slots.length) {
+        let e = slots[idx] * mult * (b.b ? 2 : 1);
+        rSc += e; totSc += e; uG();
+      }
+      balls.splice(i, 1);
+      if (bLeft === 0 && balls.length === 0) {
+        if (rSc >= rGl) {
+          st = 'UP';
+          document.getElementById('hB').innerText = 'ЦЕЛЬ НАБРАНА! ВЫБЕРИ АПГРЕЙД 👇';
+        } else {
+          endG();
+        }
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+uM();
+loop();
+</script>
+</body>
+</html>
