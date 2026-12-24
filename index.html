@@ -6,157 +6,166 @@
 <title>Шар падает вниз</title>
 <script src="https://telegram.org"></script>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; background: #110622; color: #fff; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; touch-action: manipulation; }
-  .screen { display: none; width: 100%; height: 100%; flex-direction: column; }
-  .screen.active { display: flex; }
-
-  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1d0c3b; border-bottom: 2px solid #4c238a; flex-shrink: 0; }
-  .icon-btn { background: #2d1459; border: 2px solid #00f0ff; color: #00f0ff; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
-  .stars-badge { background: #26124a; border: 2px solid #ffd700; color: #ffd700; padding: 5px 12px; border-radius: 12px; font-weight: bold; font-size: 14px; }
-
-  .menu-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: radial-gradient(circle at top, #27114d 0%, #110622 100%); }
-  .banner-card { background: linear-gradient(135deg, #3b1873, #1e0b3d); border: 2px solid #7b3fe4; border-radius: 16px; padding: 14px; text-align: center; }
-  .banner-title { font-size: 18px; font-weight: 800; color: #ffea00; text-transform: uppercase; }
-  .banner-sub { font-size: 13px; color: #b89ce6; margin-top: 4px; }
-
-  .tour-list { display: flex; flex-direction: column; gap: 10px; }
-  .tour-item { display: flex; justify-content: space-between; align-items: center; background: #1e0d3b; border: 1px solid #4e268c; padding: 12px 14px; border-radius: 12px; }
-  .tour-item.current { border: 2px solid #00f0ff; background: #28124f; }
-  .tour-name { font-weight: bold; font-size: 15px; }
-  .tour-status { font-size: 13px; color: #00f0ff; font-weight: bold; }
-
-  .tabs-row { display: flex; gap: 8px; }
-  .tab-btn { flex: 1; padding: 10px; background: #241047; border: 1px solid #592b9e; color: #fff; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer; }
-  .tab-btn.active { background: #ff007f; border-color: #ff66b2; }
-
-  .main-cta { padding: 14px; background: linear-gradient(90deg, #ffea00, #ff9900); color: #140826; font-size: 17px; font-weight: 900; border: none; border-radius: 14px; cursor: pointer; text-align: center; box-shadow: 0 0 18px rgba(255, 200, 0, 0.4); flex-shrink: 0; margin: 12px 16px; }
-
-  .progress-wrap { flex: 1; margin: 0 10px; background: #120624; height: 22px; border-radius: 11px; border: 2px solid #5b2c98; position: relative; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f0ff, #ff007f); transition: width 0.2s; }
-  .progress-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; text-shadow: 0 1px 2px #000; }
-
-  .sub-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: #170930; font-size: 13px; font-weight: bold; flex-shrink: 0; }
-  #gameWrap { flex: 1; width: 100%; position: relative; display: flex; justify-content: center; align-items: center; min-height: 0; }
-  canvas { width: 100%; height: 100%; display: block; background: radial-gradient(circle at center, #230f45 0%, #0f041f 100%); }
-
-  .bottom-panel { background: #1b0b38; border-top: 2px solid #5b2c98; padding: 8px 12px 12px; flex-shrink: 0; }
-  .energy-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .small-btn { background: #2c1457; border: 1px solid #ffd700; color: #ffd700; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .energy-box { display: flex; align-items: center; gap: 6px; font-weight: bold; color: #ffea00; font-size: 14px; }
-  .plus-btn { background: #00f0ff; color: #110622; border: none; width: 22px; height: 22px; border-radius: 6px; font-weight: 900; font-size: 15px; cursor: pointer; }
-
-  .cards-row { display: flex; gap: 8px; justify-content: space-between; }
-  .upgrade-card { flex: 1; background: linear-gradient(180deg, #2e155c, #1c0b3b); border: 2px solid #7b3fe4; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; }
-  .upgrade-card.selected { border-color: #ffea00; box-shadow: 0 0 12px rgba(255, 234, 0, 0.6); transform: translateY(-2px); }
-  .card-icon { font-size: 22px; margin-bottom: 4px; }
-  .card-title { font-size: 11px; font-weight: bold; color: #fff; line-height: 1.2; }
-  .card-desc { font-size: 10px; color: #00f0ff; margin-top: 2px; }
-
-  .action-hint { text-align: center; font-size: 12px; font-weight: bold; color: #ffea00; padding: 6px; background: #291252; border-radius: 8px; margin-top: 6px; }
-
-  .modal { display: none; position: fixed; inset: 0; background: rgba(10, 3, 20, 0.88); z-index: 50; justify-content: center; align-items: center; padding: 20px; }
-  .modal.active { display: flex; }
-  .modal-box { background: #1f0d3d; border: 2px solid #00f0ff; border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; text-align: center; }
-  .modal-title { font-size: 18px; font-weight: 800; color: #ffea00; margin-bottom: 12px; }
-  .leader-row { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid #391b6e; font-size: 13px; }
-  .leader-row.me { background: rgba(0, 240, 255, 0.2); border-radius: 6px; color: #00f0ff; font-weight: bold; }
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#110622;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:manipulation}
+.screen{display:none;width:100%;height:100%;flex-direction:column}
+.screen.active{display:flex}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#1d0c3b;border-bottom:2px solid #4c238a}
+.btn-s{background:#2d1459;border:2px solid #00f0ff;color:#00f0ff;border-radius:10px;padding:6px 10px;font-weight:bold;font-size:13px}
+.stars{background:#26124a;border:2px solid #ffd700;color:#ffd700;padding:5px 12px;border-radius:12px;font-weight:bold;font-size:14px}
+.body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at top,#27114d,#110622)}
+.card{background:linear-gradient(135deg,#3b1873,#1e0b3d);border:2px solid #7b3fe4;border-radius:14px;padding:14px;text-align:center}
+.item{display:flex;justify-content:space-between;align-items:center;background:#1e0d3b;border:1px solid #4e268c;padding:12px;border-radius:12px}
+.item.cur{border:2px solid #00f0ff;background:#28124f}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;padding:10px;background:#241047;border:1px solid #592b9e;color:#fff;border-radius:10px;font-weight:bold;font-size:13px}
+.tab.active{background:#ff007f;border-color:#ff66b2}
+.cta{padding:14px;background:linear-gradient(90deg,#ffea00,#ff9900);color:#140826;font-size:17px;font-weight:900;border:none;border-radius:14px;margin:12px 16px}
+.prog{flex:1;margin:0 8px;background:#120624;height:22px;border-radius:11px;border:2px solid #5b2c98;position:relative;overflow:hidden}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#00f0ff,#ff007f)}
+.ptxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold}
+.sub{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;background:#170930;font-size:13px;font-weight:bold}
+#wrap{flex:1;width:100%;position:relative;min-height:0}
+canvas{width:100%;height:100%;display:block}
+.bot{background:#1b0b38;border-top:2px solid #5b2c98;padding:8px 12px 12px}
+.erow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:bold;color:#ffea00}
+.crow{display:flex;gap:8px}
+.ucard{flex:1;background:#28124f;border:2px solid #7b3fe4;border-radius:10px;padding:8px 4px;text-align:center}
+.ucard.sel{border-color:#ffea00;box-shadow:0 0 10px #ffea00}
+.hint{text-align:center;font-size:12px;font-weight:bold;color:#ffea00;padding:6px;background:#291252;border-radius:8px;margin-top:6px}
+.modal{display:none;position:fixed;inset:0;background:rgba(10,3,20,0.9);z-index:50;justify-content:center;align-items:center;padding:20px}
+.modal.active{display:flex}
+.mbox{background:#1f0d3d;border:2px solid #00f0ff;border-radius:16px;padding:18px;width:100%;max-width:340px;text-align:center}
+.lrow{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #391b6e;font-size:13px}
 </style>
 </head>
 <body>
 
-<div id="menuScreen" class="screen active">
+<div id="mScr" class="screen active">
   <div class="top-bar">
-    <button class="icon-btn" onclick="openModal('ratingModal')">🏆 Топ</button>
-    <div class="stars-badge">⭐ <span id="totalStars">150</span></div>
-    <button class="icon-btn" onclick="openModal('rulesModal')">ℹ️</button>
+    <button class="btn-s" onclick="openM('rMod')">🏆 Топ</button>
+    <div class="stars">⭐ <span id="stVal">150</span></div>
+    <button class="btn-s" onclick="openM('iMod')">ℹ️</button>
   </div>
-
-  <div class="menu-body">
-    <div class="tabs-row">
-      <button id="tabLeague" class="tab-btn active" onclick="switchMenuTab('league')">Лига Бесконечности</button>
-      <button id="tabDaily" class="tab-btn" onclick="switchMenuTab('daily')">Испытания дня</button>
+  <div class="body">
+    <div class="tabs">
+      <button id="tL" class="tab active" onclick="swTab('L')">Лига Бесконечности</button>
+      <button id="tD" class="tab" onclick="swTab('D')">Испытания дня</button>
     </div>
-
-    <div id="leagueView">
-      <div class="banner-card">
-        <div class="banner-title" id="leagueName">Лига Новичков</div>
-        <div class="banner-sub">Пройди раунды конструктора и займи 1-е место</div>
-      </div>
-      <div class="tour-list" id="tourList" style="margin-top: 12px;"></div>
+    <div id="vL">
+      <div class="card"><b style="color:#ffea00;font-size:18px" id="lName">ЛИГА НОВИЧКОВ</b><p style="font-size:12px;color:#b89ce6;margin-top:4px">Пройди раунды конструктора и займи 1-е место</p></div>
+      <div id="tList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
     </div>
-
-    <div id="dailyView" style="display:none;">
-      <div class="banner-card">
-        <div class="banner-title">Испытание дня</div>
-        <div class="banner-sub">Набери 100 000 очков за один забег и получи +300 ⭐</div>
-      </div>
-      <div class="tour-list" style="margin-top: 12px;">
-        <div class="tour-item">
-          <div><div class="tour-name">Испытание 1: Разминка</div><div class="banner-sub">Цель: 25 000 очков</div></div>
-          <div class="tour-status">+100 ⭐</div>
-        </div>
-        <div class="tour-item current">
-          <div><div class="tour-name">Испытание 2: Мастер Плинко</div><div class="banner-sub">Цель: 100 000 очков</div></div>
-          <div class="tour-status">+300 ⭐</div>
-        </div>
-      </div>
+    <div id="vD" style="display:none">
+      <div class="card"><b style="color:#ffea00">ИСПЫТАНИЕ ДНЯ</b><p style="font-size:12px;color:#b89ce6;margin-top:4px">Набери 100 000 очков и получи +300 ⭐</p></div>
+      <div class="item cur" style="margin-top:10px"><div><b>Цель: 100 000 очков</b><div style="font-size:12px;color:#aaa">За один забег</div></div><b style="color:#00f0ff">+300 ⭐</b></div>
     </div>
   </div>
-
-  <button class="main-cta" onclick="startRun()">ИГРАТЬ</button>
+  <button class="cta" onclick="startGame()">ИГРАТЬ</button>
 </div>
 
-<div id="gameScreen" class="screen">
+<div id="gScr" class="screen">
   <div class="top-bar">
-    <button class="icon-btn" onclick="openModal('pauseModal')">⚙️</button>
-    <div class="progress-wrap">
-      <div class="progress-fill" id="progFill"></div>
-      <div class="progress-text">Раунд <span id="roundNum">1</span>: <span id="roundScore">0</span> / <span id="roundGoal">15000</span></div>
+    <button class="btn-s" onclick="openM('pMod')">⚙️</button>
+    <div class="prog"><div class="fill" id="pFill"></div><div class="ptxt">Раунд <span id="rNum">1</span>: <span id="rSc">0</span> / <span id="rGl">15000</span></div></div>
+    <div class="stars" style="font-size:12px">Всего: <span id="totSc">0</span></div>
+  </div>
+  <div class="sub">
+    <div style="color:#00f0ff">Шары: <span id="bInd">🔵🔵🔵🔵🔵</span></div>
+    <button class="btn-s" id="mBtn" onclick="nextMult()">Ставка: 1X</button>
+  </div>
+  <div id="wrap"><canvas id="cv" width="380" height="440"></canvas></div>
+  <div class="bot">
+    <div class="erow">
+      <button class="btn-s" onclick="openM('bMod')">+ Энергия</button>
+      <span>Энергия: <b id="enVal">4</b> ⚡</span>
+      <button class="btn-s" onclick="reroll()">Сменить 2 ⚡</button>
     </div>
-    <div class="stars-badge" style="font-size:12px;">Всего: <span id="runTotalScore">0</span></div>
-  </div>
-
-  <div class="sub-bar">
-    <div style="color:#00f0ff;">Шары: <span id="ballsIndicator">🔵🔵🔵🔵🔵</span></div>
-    <button class="small-btn" id="multBtn" onclick="cycleMult()">Ставка: 1X</button>
-  </div>
-
-  <div id="gameWrap">
-    <canvas id="game" width="380" height="460"></canvas>
-  </div>
-
-  <div class="bottom-panel">
-    <div class="energy-row">
-      <button class="small-btn" onclick="openModal('bonusModal')">Бонусы</button>
-      <div class="energy-box">
-        <span><span id="energyVal">4</span> ⚡</span>
-        <button class="plus-btn" onclick="openModal('bonusModal')">+</button>
-      </div>
-      <button class="small-btn" onclick="rerollCards()">Пересдать 2 ⚡</button>
-    </div>
-
-    <div class="cards-row" id="cardsRow"></div>
-    <div class="action-hint" id="hintBar">ТАПНИ ПО ПОЛЮ, ЧТОБЫ ВЫПУСТИТЬ ШАР</div>
+    <div class="crow" id="cRow"></div>
+    <div class="hint" id="hBar">ТАПНИ ПО ПОЛЮ, ЧТОБЫ ВЫПУСТИТЬ ШАР</div>
   </div>
 </div>
 
-<div id="pauseModal" class="modal">
-  <div class="modal-box">
-    <div class="modal-title">НАСТРОЙКИ</div>
-    <p style="font-size:13px; color:#ccc; margin-bottom:14px;">Текущий счет: <b id="pauseScore">0</b></p>
-    <button class="main-cta" style="width:100%; margin:0 0 10px 0; padding:10px;" onclick="closeModal('pauseModal')">ВЕРНУТЬСЯ В ИГРУ</button>
-    <button class="tab-btn" style="width:100%; background:#5e1635; border-color:#ff0055;" onclick="finishRun(true)">Сдаться и записать рекорд</button>
-  </div>
-</div>
+<div id="pMod" class="modal"><div class="mbox">
+  <h3 style="color:#ffea00;margin-bottom:12px">ПАУЗА</h3>
+  <button class="cta" style="width:100%;margin:0 0 10px 0" onclick="closeM('pMod')">ПРОДОЛЖИТЬ</button>
+  <button class="tab" style="width:100%;background:#5e1635" onclick="endGame()">Завершить и забрать ⭐</button>
+</div></div>
 
-<div id="bonusModal" class="modal">
-  <div class="modal-box">
-    <div class="modal-title">ДОПОЛНИТЕЛЬНАЯ ЭНЕРГИЯ ⚡</div>
-    <p style="font-size:13px; color:#ccc; margin-bottom:14px;">Используй энергию для пересдачи карточек апгрейдов!</p>
-    <button class="main-cta" style="width:100%; margin:0 0 10px 0; padding:10px;" onclick="addEnergy(3)">🎁 Получить +3 ⚡ (Бонус)</button>
-    <button class="tab-btn" style="width:100%;" onclick="closeModal('bonusModal')">Закрыть</button>
-  </div>
-</div>
+<div id="bMod" class="modal"><div class="mbox">
+  <h3 style="color:#ffea00;margin-bottom:12px">БОНУС ЭНЕРГИИ</h3>
+  <button class="cta" style="width:100%;margin:0 0 10px 0" onclick="en+=3;updG();closeM('bMod')">🎁 +3 ⚡ БЕСПЛАТНО</button>
+  <button class="tab" style="width:100%" onclick="closeM('bMod')">Закрыть</button>
+</div></div>
 
-<div id="ratingModal" class="modal">
+<div id="rMod" class="modal"><div class="mbox">
+  <h3 style="color:#ffea00;margin-bottom:10px">🏆 РЕЙТИНГ</h3>
+  <div id="rList" style="margin-bottom:12px"></div>
+  <button class="cta" style="width:100%;margin:0" onclick="closeM('rMod')">ЗАКРЫТЬ</button>
+</div></div>
+
+<div id="iMod" class="modal"><div class="mbox">
+  <h3 style="color:#ffea00;margin-bottom:10px">ПРАВИЛА</h3>
+  <p style="font-size:13px;margin-bottom:12px">Кидай шары, набирай цель раунда, а затем выбирай 1 из 3 апгрейдов снизу (отбойники, усиление лунок, удаление пинов).</p>
+  <button class="cta" style="width:100%;margin:0" onclick="closeM('iMod')">ПОНЯТНО</button>
+</div></div>
+
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+let sv=JSON.parse(localStorage.getItem('plk2')||'{"st":150,"best":0,"lvl":1}');
+function save(){localStorage.setItem('plk2',JSON.stringify(sv));}
+function openM(id){if(id==='rMod')drawRank();document.getElementById(id).classList.add('active');}
+function closeM(id){document.getElementById(id).classList.remove('active');}
+function swTab(t){
+  document.getElementById('tL').classList.toggle('active',t==='L');
+  document.getElementById('tD').classList.toggle('active',t==='D');
+  document.getElementById('vL').style.display=t==='L'?'block':'none';
+  document.getElementById('vD').style.display=t==='D'?'block':'none';
+}
+function updM(){
+  document.getElementById('stVal').innerText=sv.st;
+  const tl=document.getElementById('tList');tl.innerHTML='';
+  for(let i=0;i<4;i++){
+    let n=sv.lvl+i;
+    let d=document.createElement('div');d.className='item'+(i===0?' cur':'');
+    d.innerHTML='<div><b>Турнир '+n+'</b><div style="font-size:12px;color:#aaa">Награда: +'+(n*50)+' ⭐</div></div><b style="color:#00f0ff">'+(i===0?'Играть':'Замок')+'</b>';
+    tl.appendChild(d);
+  }
+}
+function drawRank(){
+  const arr=new Array({n:'Денис К.',s:716675},{n:'Дмитрий Н.',s:550825},{n:'Роман М.',s:312400},{n:'Ты (Игрок)',s:sv.best},{n:'Алексей В.',s:25000});
+  arr.sort((a,b)=>b.s-a.s);
+  const b=document.getElementById('rList');b.innerHTML='';
+  arr.forEach((p,i)=>{let r=document.createElement('div');r.className='lrow';r.innerHTML='<span>'+(i+1)+'. '+p.n+'</span><b>'+p.s+'</b>';b.appendChild(r);});
+}
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let rnd=1,rSc=0,rGl=15000,totSc=0,maxB=5,bLeft=5,mult=1,en=4,state='PLAY',selC=-1,erCnt=0;
+const balls=new Array(),pegs=new Array(),walls=new Array(),cards=new Array();
+let slots=new Array(1000,5000,1000,10000,1000,5000,1000);
+const ups=new Array(
+  {id:'wl',ic:'📐',t:'Стена Вправо'},{id:'wr',ic:'📐',t:'Стена Влево'},
+  {id:'sp',ic:'🎰',t:'Слот +5000'},{id:'gp',ic:'🌟',t:'Золотой пин'},
+  {id:'er',ic:'🧽',t:'Убрать 3 пина'},{id:'eb',ic:'🔵',t:'+1 Шар'}
+);
+
+function startGame(){
+  rnd=1;rSc=0;rGl=15000;totSc=0;maxB=5;bLeft=5;mult=1;en=4;state='PLAY';selC=-1;
+  slots=new Array(1000,5000,1000,10000,1000,5000,1000);
+  balls.length=0;pegs.length=0;walls.length=0;
+  for(let r=0;r<7;r++){
+    let cols=r%2===0?7:6,ox=(cv.width-(cols-1)*46)/2;
+    for(let c=0;c<cols;c++)pegs.push({x:ox+c*46,y:75+r*42,r:5,h:0,g:false});
+  }
+  walls.push({x1:30,y1:100,x2:80,y2:135},{x1:cv.width-30,y1:100,x2:cv.width-80,y2:135});
+  genCards();updG();
+  document.getElementById('mScr').classList.remove('active');
+  document.getElementById('gScr').classList.add('active');
+}
+function endGame(){
+  closeM('pMod');
+  if(totSc>sv.best)sv.best=totSc;
+  let w=Math.floor(totSc/5000)+20;sv.st+=w;sv.lvl++;save();
+  document.getElementById('gScr').classList.remove('active');
+  document.getElementById('mScr').classList.add('active');
+  updM();
