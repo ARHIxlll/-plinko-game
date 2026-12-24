@@ -1,1 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Шар падает вниз</title>
+  <script>
+    (function(){
+      var s = document.createElement('script');
+      s.src = 'https://' + 'telegram.org' + '/js/telegram-web-app.js';
+      document.head.appendChild(s);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <!-- Главный экран -->
+  <div id="mS" class="scr on">
+    <div class="top">
+      <button class="bs" onclick="oM('rM')">🏆 Топ</button>
+      <div class="st">⭐ <span id="sV">150</span></div>
+      <button class="bs" onclick="oM('iM')">ℹ️</button>
+    </div>
+
+    <div class="bd">
+      <div class="tabs">
+        <button id="t1" class="tab on" onclick="sT(1)">Лига Бесконечности</button>
+        <button id="t2" class="tab" onclick="sT(2)">Испытания дня</button>
+      </div>
+
+      <div id="v1">
+        <div class="cd">
+          <b class="title-gold">ЛИГА КОНСТРУКТОРА</b>
+          <p class="subtitle">Проходи раунды и улучшай доску</p>
+        </div>
+        <div id="tL" class="list-col"></div>
+      </div>
+
+      <div id="v2" class="hidden">
+        <div class="cd">
+          <b class="title-gold-sm">ИСПЫТАНИЕ ДНЯ</b>
+          <p class="subtitle">Набери 100 000 очков и получи +300 ⭐</p>
+        </div>
+        <div class="it c mt-10">
+          <div>
+            <b>Цель: 100 000 очков</b>
+            <div class="muted">За один забег</div>
+          </div>
+          <b class="cyan">+300 ⭐</b>
+        </div>
+      </div>
+    </div>
+
+    <button class="cta" onclick="go()">ИГРАТЬ</button>
+  </div>
+
+  <!-- Игровой экран -->
+  <div id="gS" class="scr">
+    <div class="top">
+      <button class="bs" onclick="oM('pM')">⚙️</button>
+      <div class="pr">
+        <div class="fl" id="pF"></div>
+        <div class="pt">Раунд <span id="rN">1</span>: <span id="rS">0</span> / <span id="rG">15000</span></div>
+      </div>
+      <div class="st st-sm">Всего: <span id="tS">0</span></div>
+    </div>
+
+    <div class="sub">
+      <div class="cyan">Шары: <span id="bI">🔵🔵🔵🔵🔵</span></div>
+      <button class="bs" id="mB" onclick="nxM()">Ставка: 1X</button>
+    </div>
+
+    <div id="wr">
+      <canvas id="cv" width="380" height="440"></canvas>
+    </div>
+
+    <div class="bot">
+      <div class="er">
+        <button class="bs" onclick="oM('bM')">+ Энергия</button>
+        <span>Энергия: <b id="eV">4</b> ⚡</span>
+        <button class="bs" onclick="rr()">Сменить 2 ⚡</button>
+      </div>
+      <div class="cr" id="cR"></div>
+      <div class="ht" id="hB">ТАПНИ ПО ПОЛЮ, ЧТОБЫ ВЫПУСТИТЬ ШАР</div>
+    </div>
+  </div>
+
+  <!-- Модальные окна -->
+  <div id="pM" class="md">
+    <div class="mb">
+      <h3 class="modal-h">ПАУЗА</h3>
+      <button class="cta full-btn" onclick="cM('pM')">ПРОДОЛЖИТЬ</button>
+      <button class="bs full-btn-sm" onclick="endG()">Завершить и забрать ⭐</button>
+    </div>
+  </div>
+
+  <div id="bM" class="md">
+    <div class="mb">
+      <h3 class="modal-h">БОНУС ЭНЕРГИИ</h3>
+      <button class="cta full-btn" onclick="en+=3;uG();cM('bM')">🎁 +3 ⚡ БЕСПЛАТНО</button>
+      <button class="bs full-btn-sm" onclick="cM('bM')">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="rM" class="md">
+    <div class="mb">
+      <h3 class="modal-h">🏆 РЕЙТИНГ</h3>
+      <div id="rL" class="mb-12"></div>
+      <button class="cta full-btn-no-mb" onclick="cM('rM')">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <div id="iM" class="md">
+    <div class="mb">
+      <h3 class="modal-h">ПРАВИЛА</h3>
+      <p class="modal-p">Набери цель раунда шарами, а затем выбери 1 из 3 карточек апгрейдов снизу.</p>
+      <button class="cta full-btn-no-mb" onclick="cM('iM')">ПОНЯТНО</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
