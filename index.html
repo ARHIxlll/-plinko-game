@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Шар падает вниз</title>
+  <title>Стратегия Удачи: Конструктор</title>
   <script>
     (function(){
       var s = document.createElement('script');
@@ -15,107 +15,183 @@
 </head>
 <body>
 
-  <!-- Главный экран -->
-  <div id="mS" class="scr on">
-    <div class="top">
-      <button class="bs" onclick="oM('rM')">🏆 Топ</button>
-      <div class="st">⭐ <span id="sV">150</span></div>
-      <button class="bs" onclick="oM('iM')">ℹ️</button>
+  <!-- 1. Стартовая заставка -->
+  <div id="s0" class="scr on">
+    <div class="top-bar">
+      <button class="ico-btn" onclick="oM('mSet')">⚙️</button>
+      <div class="pill-bar">⭐ <span id="st0">150</span></div>
+      <button class="ico-btn" onclick="oM('mInf')">ℹ️</button>
     </div>
 
-    <div class="bd">
-      <div class="tabs">
-        <button id="t1" class="tab on" onclick="sT(1)">Лига Бесконечности</button>
-        <button id="t2" class="tab" onclick="sT(2)">Испытания дня</button>
+    <div class="splash-hero">
+      <div class="logo-wrap">
+        <div class="logo-big">СТРАТЕГИЯ<br>УДАЧИ:</div>
+        <div class="logo-sub">КОНСТРУКТОР</div>
+      </div>
+      <div class="orb-showcase">
+        <div class="orb-ring"></div>
+        <div class="orb-core"></div>
+      </div>
+    </div>
+
+    <div class="bottom-cta">
+      <button class="btn-gold" onclick="toLobby()">ИГРАТЬ</button>
+    </div>
+  </div>
+
+  <!-- 2. Лобби / Выбор режима и Турнир -->
+  <div id="s1" class="scr">
+    <div class="top-bar">
+      <button class="ico-btn" onclick="goScr('s0')">◀</button>
+      <div class="pill-bar">⭐ <span id="st1">150</span></div>
+      <button class="ico-btn" onclick="oM('mInf')">ℹ️</button>
+    </div>
+
+    <div class="lobby-body">
+      <div class="mode-switch">
+        <button id="mdT" class="m-tab on" onclick="setMode('T')">🏆 Турнир (12 раундов)</button>
+        <button id="mdE" class="m-tab" onclick="setMode('E')">♾️ Бесконечность</button>
       </div>
 
-      <div id="v1">
-        <div class="cd">
-          <b class="title-gold">ЛИГА КОНСТРУКТОРА</b>
-          <p class="subtitle">Проходи раунды и улучшай доску</p>
-        </div>
-        <div id="tL" class="list-col"></div>
-      </div>
-
-      <div id="v2" class="hidden">
-        <div class="cd">
-          <b class="title-gold-sm">ИСПЫТАНИЕ ДНЯ</b>
-          <p class="subtitle">Набери 100 000 очков и получи +300 ⭐</p>
-        </div>
-        <div class="it c mt-10">
+      <!-- Блок Турнира -->
+      <div id="boxT" class="panel-box">
+        <div class="league-head">
+          <div class="badge-icon">🏅</div>
           <div>
-            <b>Цель: 100 000 очков</b>
-            <div class="muted">За один забег</div>
+            <div class="gold-txt">Лига Конструктора</div>
+            <div class="sub-txt">Условие победы: 1–3 место (12 раундов)</div>
           </div>
-          <b class="cyan">+300 ⭐</b>
+        </div>
+        <div class="timer-strip">⏱️ Забег: 12 раундов на максимум очков</div>
+        <div id="lbList" class="lb-list"></div>
+      </div>
+
+      <!-- Блок Бесконечности -->
+      <div id="boxE" class="panel-box hidden">
+        <div class="league-head">
+          <div class="badge-icon">♾️</div>
+          <div>
+            <div class="cyan-txt">Режим Бесконечности</div>
+            <div class="sub-txt">Играй без лимита раундов с системой щитов</div>
+          </div>
+        </div>
+        <div class="rules-mini">
+          <div>🛡️ <b>3 Щита</b> на забег вместо мгновенного проигрыша</div>
+          <div>📐 Максимум <b>4 рельса</b> на поле (старый заменяется)</div>
+          <div>🎰 Потолок номинала слота: <b>100 000</b></div>
+          <div>🏆 Твой рекорд: <b id="infBest" class="gold-txt">0</b></div>
         </div>
       </div>
-    </div>
 
-    <button class="cta" onclick="go()">ИГРАТЬ</button>
-  </div>
-
-  <!-- Игровой экран -->
-  <div id="gS" class="scr">
-    <div class="top">
-      <button class="bs" onclick="oM('pM')">⚙️</button>
-      <div class="pr">
-        <div class="fl" id="pF"></div>
-        <div class="pt">Раунд <span id="rN">1</span>: <span id="rS">0</span> / <span id="rG">15000</span></div>
+      <!-- Супер старт -->
+      <div class="super-box">
+        <div class="super-title">Супер старт</div>
+        <div class="super-desc">Добавить +1 Золотой шар в обойму (x2 очков)</div>
+        <button id="btnSup" class="btn-outline" onclick="buySuper()">⭐ Взять за 50 ⭐</button>
       </div>
-      <div class="st st-sm">Всего: <span id="tS">0</span></div>
     </div>
 
-    <div class="sub">
-      <div class="cyan">Шары: <span id="bI">🔵🔵🔵🔵🔵</span></div>
-      <button class="bs" id="mB" onclick="nxM()">Ставка: 1X</button>
+    <div class="bottom-cta">
+      <button class="btn-gold" onclick="startGame()">ИГРАТЬ</button>
+    </div>
+  </div>
+
+  <!-- 3. Игровой экран -->
+  <div id="s2" class="scr">
+    <div class="top-bar">
+      <button class="ico-btn" onclick="oM('mPau')">⚙️</button>
+      <div class="ammo-capsule" id="ammoBox"></div>
+      <button class="ico-btn" onclick="oM('mInf')">ℹ️</button>
     </div>
 
-    <div id="wr">
-      <canvas id="cv" width="380" height="440"></canvas>
-    </div>
+    <div id="arena" class="arena-wrap">
+      <canvas id="cv" width="380" height="480"></canvas>
 
-    <div class="bot">
-      <div class="er">
-        <button class="bs" onclick="oM('bM')">+ Энергия</button>
-        <span>Энергия: <b id="eV">4</b> ⚡</span>
-        <button class="bs" onclick="rr()">Сменить 2 ⚡</button>
+      <!-- Всплывающий баннер раунда -->
+      <div id="rndBanner" class="rnd-banner hidden">
+        <div class="rb-title" id="rbTitle">Раунд 1</div>
+        <div class="rb-goal">Цель: <span id="rbGoal">5 000</span> ✔️</div>
       </div>
-      <div class="cr" id="cR"></div>
-      <div class="ht" id="hB">ТАПНИ ПО ПОЛЮ, ЧТОБЫ ВЫПУСТИТЬ ШАР</div>
+    </div>
+
+    <!-- Нижняя панель 1: Выбор апгрейда (перед началом раунда) -->
+    <div id="panUp" class="bot-panel">
+      <div class="en-row">
+        <button class="btn-mini" onclick="oM('mBon')">Бонусы</button>
+        <div class="en-stat"><span id="enVal">2</span> ⚡ <button class="plus-sq" onclick="oM('mBon')">+</button></div>
+        <button class="btn-mini" onclick="rerollCards()">Пересдать <span class="red-txt">2 ⚡</span></button>
+      </div>
+      <div id="cardsRow" class="cards-row"></div>
+      <div id="upHint" class="hint-strip">❓ ВЫБЕРИ АПГРЕЙД ПЕРЕД СТАРТОМ</div>
+    </div>
+
+    <!-- Нижняя панель 2: Полёт шаров и прогресс раунда -->
+    <div id="panPlay" class="bot-panel hidden">
+      <div class="play-bar">
+        <button class="mult-btn" onclick="cycleMult()">◀ <span id="multTxt">1X</span> ▶</button>
+        <div class="prog-wrap">
+          <div id="progFill" class="prog-fill"></div>
+          <div class="prog-txt"><span id="scCur">0</span> / <span id="scGoal">5 000</span></div>
+        </div>
+        <div class="bolt-badge">⚡<span id="enBadge">2</span></div>
+      </div>
+      <div class="tap-hint" id="playHint">ТАПНИ ПО ПОЛЮ — ВЫСТРЕЛ ИЗ ПУШКИ</div>
     </div>
   </div>
 
-  <!-- Модальные окна -->
-  <div id="pM" class="md">
-    <div class="mb">
-      <h3 class="modal-h">ПАУЗА</h3>
-      <button class="cta full-btn" onclick="cM('pM')">ПРОДОЛЖИТЬ</button>
-      <button class="bs full-btn-sm" onclick="endG()">Завершить и забрать ⭐</button>
+  <!-- Экран результатов раунда / финала -->
+  <div id="mRes" class="modal">
+    <div class="modal-card">
+      <div class="res-header" id="resHead">РЕЗУЛЬТАТЫ</div>
+      <div class="res-banner" id="resTitle">Раунд 1 пройден</div>
+      <div class="res-row"><span>Набрано за раунд:</span><b id="resRnd">0</b></div>
+      <div class="res-row"><span>Получено энергии:</span><b class="cyan-txt">+<span id="resEn">1</span> ⚡</b></div>
+      <div class="res-row" id="rowShields"><span>Осталось щитов:</span><b id="resSh">🛡️🛡️🛡️</b></div>
+      <div class="res-total"><span>Общий счет:</span><b id="resTot" class="gold-txt">0</b></div>
+      <div class="saved-txt" id="resSub">Прогресс сохранен</div>
+      <button class="btn-gold full-w" id="resBtn" onclick="nextStep()">ПРОДОЛЖИТЬ</button>
     </div>
   </div>
 
-  <div id="bM" class="md">
-    <div class="mb">
-      <h3 class="modal-h">БОНУС ЭНЕРГИИ</h3>
-      <button class="cta full-btn" onclick="en+=3;uG();cM('bM')">🎁 +3 ⚡ БЕСПЛАТНО</button>
-      <button class="bs full-btn-sm" onclick="cM('bM')">Закрыть</button>
+  <!-- Модалка Бонусы / Энергия -->
+  <div id="mBon" class="modal">
+    <div class="modal-card">
+      <h3 class="gold-txt mb-10">БОНУСЫ И ЭНЕРГИЯ</h3>
+      <p class="sub-txt mb-12">Пополни запас энергии для пересдачи карт или возьми экстра-шар.</p>
+      <button class="btn-gold full-w mb-8" onclick="en+=3;updUI();cM('mBon')">⚡ +3 ЭНЕРГИИ БЕСПЛАТНО</button>
+      <button class="btn-outline full-w" onclick="cM('mBon')">Закрыть</button>
     </div>
   </div>
 
-  <div id="rM" class="md">
-    <div class="mb">
-      <h3 class="modal-h">🏆 РЕЙТИНГ</h3>
-      <div id="rL" class="mb-12"></div>
-      <button class="cta full-btn-no-mb" onclick="cM('rM')">ЗАКРЫТЬ</button>
+  <!-- Модалка Пауза -->
+  <div id="mPau" class="modal">
+    <div class="modal-card">
+      <h3 class="gold-txt mb-10">ПАУЗА</h3>
+      <button class="btn-gold full-w mb-8" onclick="cM('mPau')">ПРОДОЛЖИТЬ</button>
+      <button class="btn-outline full-w" onclick="finishRun(true)">Завершить забег и забрать ⭐</button>
     </div>
   </div>
 
-  <div id="iM" class="md">
-    <div class="mb">
-      <h3 class="modal-h">ПРАВИЛА</h3>
-      <p class="modal-p">Набери цель раунда шарами, а затем выбери 1 из 3 карточек апгрейдов снизу.</p>
-      <button class="cta full-btn-no-mb" onclick="cM('iM')">ПОНЯТНО</button>
+  <!-- Модалка Настройки -->
+  <div id="mSet" class="modal">
+    <div class="modal-card">
+      <h3 class="gold-txt mb-10">НАСТРОЙКИ</h3>
+      <button id="btnSnd" class="btn-outline full-w mb-8" onclick="toggleVibro()">Виброотклик: ВКЛ</button>
+      <button class="btn-outline full-w" onclick="cM('mSet')">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модалка Правила -->
+  <div id="mInf" class="modal">
+    <div class="modal-card">
+      <h3 class="gold-txt mb-10">ПРАВИЛА ИГРЫ</h3>
+      <div class="rules-list">
+        <p>1. Перед каждым раундом выбери <b>1 из 3 апгрейдов</b> (рельсы, золотой шар, усиление пинов или слотов).</p>
+        <p>2. Тапай по экрану, чтобы стрелять из движущейся пушки сверху.</p>
+        <p>3. <b>Турнир:</b> 12 раундов с растущей целью. Не набрал цель — забег окончен.</p>
+        <p>4. <b>Бесконечность:</b> у тебя 3 щита. Не хватило очков — теряешь щит и идешь дальше!</p>
+      </div>
+      <button class="btn-gold full-w" onclick="cM('mInf')">ПОНЯТНО</button>
     </div>
   </div>
 
