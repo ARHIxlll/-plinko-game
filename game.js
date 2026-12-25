@@ -2,37 +2,46 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 let userName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'Игрок';
 let save = JSON.parse(localStorage.getItem('luck_v3') || '{"stars":150,"bestT":0,"bestE":0,"vibro":true}');
+
 function saveGame() { localStorage.setItem('luck_v3', JSON.stringify(save)); }
+
 function vibro(t) {
   if (!save.vibro || !tg || !tg.HapticFeedback) return;
   if (t === 'hit') tg.HapticFeedback.impactOccurred('light');
   else if (t === 'slot') tg.HapticFeedback.impactOccurred('medium');
   else if (t === 'win') tg.HapticFeedback.notificationOccurred('success');
 }
+
 function toggleVibro() {
   save.vibro = !save.vibro; saveGame();
   document.getElementById('btnSnd').innerText = 'Виброотклик: ' + (save.vibro ? 'ВКЛ' : 'ВЫКЛ');
 }
+
 function goScr(id) {
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   updStars();
 }
+
 function oM(id) { document.getElementById(id).classList.add('on'); }
 function cM(id) { document.getElementById(id).classList.remove('on'); }
+
 function updStars() {
   document.getElementById('st0').innerText = save.stars;
   document.getElementById('st1').innerText = save.stars;
   document.getElementById('infBest').innerText = save.bestE.toLocaleString('ru-RU');
   document.getElementById('btnSnd').innerText = 'Виброотклик: ' + (save.vibro ? 'ВКЛ' : 'ВЫКЛ');
 }
+
 let gameMode = 'T', superActive = false;
+
 function toLobby() {
   superActive = false;
   document.getElementById('btnSup').innerText = '⭐ Взять за 50 ⭐';
   document.getElementById('btnSup').style.borderColor = '#ffea00';
   renderLobbyLB(); goScr('s1');
 }
+
 function setMode(m) {
   gameMode = m;
   document.getElementById('mdT').classList.toggle('on', m === 'T');
@@ -47,6 +56,7 @@ function buySuper() {
   document.getElementById('btnSup').innerText = '✅ Золотой шар активен';
   document.getElementById('btnSup').style.borderColor = '#00f0ff';
 }
+
 function renderLobbyLB() {
   const box = document.getElementById('lbList'); box.innerHTML = '';
   const rows = new Array(
@@ -62,6 +72,7 @@ function renderLobbyLB() {
     box.appendChild(d);
   });
 }
+
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const goalsT = new Array(5000, 10000, 18000, 30000, 48000, 75000, 110000, 160000, 230000, 320000, 450000, 650000);
 let rnd = 1, rGoal = 5000, rScore = 0, totScore = 0, en = 2, mult = 1, shields = 3;
@@ -80,6 +91,7 @@ const upgradePool = new Array(
   { id: 'pin_gold', ico: '🌟', title: '2 Золотых пина' },
   { id: 'pin_pink', ico: '🔮', title: '2 Неон-пина' }
 );
+
 function buildBoard() {
   pegs = new Array(); rails = new Array();
   slots = new Array(1000, 1000, 5000, 2500, 5000, 1000, 1000);
@@ -107,10 +119,12 @@ function startGame() {
   balls = new Array(); floatTexts = new Array();
   buildBoard(); goScr('s2'); prepareRound();
 }
+
 function getRoundGoal(r) {
   if (gameMode === 'T') return goalsT.at(Math.min(r - 1, goalsT.length - 1));
   return Math.floor(5000 * Math.pow(1.38, r - 1) / 500) * 500;
 }
+
 function prepareRound() {
   rGoal = getRoundGoal(rnd); rScore = 0; energyThreshold = Math.max(5000, Math.floor(rGoal * 0.6));
   selCardIdx = -1; selectTargetType = ''; phase = 'UPGRADE';
@@ -120,10 +134,12 @@ function prepareRound() {
   ban.classList.remove('hidden'); setTimeout(() => ban.classList.add('hidden'), 1400);
   rollCards(); switchBottomPanel('UPGRADE'); updUI();
 }
+
 function switchBottomPanel(m) {
   document.getElementById('panUp').classList.toggle('hidden', m !== 'UPGRADE');
   document.getElementById('panPlay').classList.toggle('hidden', m !== 'PLAY');
 }
+
 function rollCards() {
   cards = new Array(); const copy = upgradePool.slice();
   for (let i = 0; i < 3; i++) {
@@ -132,10 +148,12 @@ function rollCards() {
   }
   renderCards();
 }
+
 function rerollCards() {
   if (en < 2) { oM('mBon'); return; }
   en -= 2; selCardIdx = -1; selectTargetType = ''; rollCards(); updUI();
 }
+
 function renderCards() {
   const row = document.getElementById('cardsRow'); row.innerHTML = '';
   cards.forEach((c, i) => {
@@ -164,15 +182,18 @@ function pickCard(i) {
     beginShooting();
   }
 }
+
 function beginShooting() {
   phase = 'PLAY'; selectTargetType = ''; currentShots = ammoQueue.slice();
   switchBottomPanel('PLAY'); updUI();
 }
+
 function cycleMult() {
   if (currentShots.length < ammoQueue.length) return;
   mult = mult === 1 ? 2 : (mult === 2 ? 3 : 1);
   document.getElementById('multTxt').innerText = mult + 'X';
 }
+
 function updUI() {
   const cap = document.getElementById('ammoBox'); cap.innerHTML = '';
   (phase === 'PLAY' ? currentShots : ammoQueue).forEach(t => {
@@ -185,6 +206,7 @@ function updUI() {
   document.getElementById('scGoal').innerText = rGoal.toLocaleString('ru-RU');
   document.getElementById('progFill').style.width = Math.min(100, (rScore / rGoal) * 100) + '%';
 }
+
 cv.addEventListener('pointerdown', e => {
   const rc = cv.getBoundingClientRect();
   const x = (e.clientX - rc.left) * (cv.width / rc.width);
@@ -211,8 +233,11 @@ cv.addEventListener('pointerdown', e => {
   }
 });
 function checkRoundEnd() {
-  if (phase === 'PLAY' && currentShots.length === 0 && balls.length === 0) { phase = 'END'; setTimeout(showRoundResult, 450); }
+  if (phase === 'PLAY' && currentShots.length === 0 && balls.length === 0) {
+    phase = 'END'; setTimeout(showRoundResult, 450);
+  }
 }
+
 function showRoundResult() {
   const passed = rScore >= rGoal;
   document.getElementById('rowShields').classList.toggle('hidden', gameMode !== 'E');
@@ -259,6 +284,7 @@ function showRoundResult() {
   }
   oM('mRes');
 }
+
 function finishRun() {
   cM('mPau'); cM('mRes');
   save.stars += Math.max(15, Math.floor(totScore / 4000));
@@ -266,86 +292,7 @@ function finishRun() {
   if (gameMode === 'E' && totScore > save.bestE) save.bestE = totScore;
   saveGame(); toLobby();
 }
-function collideSegment(b, x1, y1, x2, y2, bounce) {
-  const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
-  const t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / lenSq));
-  const px = x1 + t * dx, py = y1 + t * dy, dist = Math.hypot(b.x - px, b.y - py);
-  if (dist < b.r + 3.5 && dist > 0.001) {
-    const nx = (b.x - px) / dist, ny = (b.y - py) / dist, dot = b.vx * nx + b.vy * ny;
-    if (dot < 0) { b.vx -= (1 + bounce) * dot * nx; b.vy -= (1 + bounce) * dot * ny; }
-    b.x = px + nx * (b.r + 4); b.y = py + ny * (b.r + 4); return true;
-  }
-  return false;
-}
-function loop() {
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  cannon.x += cannon.dir * cannon.speed;
-  if (cannon.x >= cannon.maxX) { cannon.x = cannon.maxX; cannon.dir = -1; }
-  if (cannon.x <= cannon.minX) { cannon.x = cannon.minX; cannon.dir = 1; }
-  ctx.fillStyle = '#2b1854'; ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
-  ctx.fillRect(cannon.x - 16, 6, 32, 26); ctx.strokeRect(cannon.x - 16, 6, 32, 26);
-  ctx.fillStyle = '#00f0ff'; ctx.fillRect(cannon.x - 12, 32, 24, 5);
-  ctx.fillStyle = '#1b2847'; ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 60); sideBumpers.slice(0, 6).forEach(s => ctx.lineTo(s.x2, s.y2)); ctx.lineTo(0, 395); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cv.width, 60); sideBumpers.slice(6, 12).forEach(s => ctx.lineTo(s.x2, s.y2)); ctx.lineTo(cv.width, 395); ctx.closePath(); ctx.fill(); ctx.stroke();
-  rails.forEach(r => {
-    ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-function checkRoundEnd() {
-  if (phase === 'PLAY' && currentShots.length === 0 && balls.length === 0) { phase = 'END'; setTimeout(showRoundResult, 450); }
-}
-function showRoundResult() {
-  const passed = rScore >= rGoal;
-  document.getElementById('rowShields').classList.toggle('hidden', gameMode !== 'E');
-  if (passed) {
-    vibro('win'); en += 1;
-    document.getElementById('resHead').innerText = 'РЕЗУЛЬТАТЫ';
-    document.getElementById('resTitle').innerText = 'Раунд ' + rnd + ' пройден!';
-    document.getElementById('resTitle').style.color = '#ff4dff';
-    document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
-    document.getElementById('resEn').innerText = '1';
-    document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
-    document.getElementById('resSub').innerText = 'Прогресс сохранен';
-    if (gameMode === 'T' && rnd >= 12) {
-      document.getElementById('resTitle').innerText = '🏆 ТУРНИР ПРОЙДЕН!';
-      document.getElementById('resBtn').innerText = 'ЗАБРАТЬ НАГРАДУ ⭐';
-      document.getElementById('resBtn').onclick = () => finishRun();
-    } else {
-      document.getElementById('resBtn').innerText = 'ПРОДОЛЖИТЬ';
-      document.getElementById('resBtn').onclick = () => { cM('mRes'); rnd++; prepareRound(); };
-    }
-  } else if (gameMode === 'E' && shields > 1) {
-    shields--;
-    document.getElementById('resHead').innerText = 'ЩИТ СРАБОТАЛ';
-    document.getElementById('resTitle').innerText = 'Цель не набрана (-1 🛡️)';
-    document.getElementById('resTitle').style.color = '#ffea00';
-    document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
-    document.getElementById('resEn').innerText = '0';
-    document.getElementById('resSh').innerText = '🛡️'.repeat(shields);
-    document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
-    document.getElementById('resSub').innerText = 'Забег продолжается!';
-    document.getElementById('resBtn').innerText = 'ДАЛЬШЕ';
-    document.getElementById('resBtn').onclick = () => { cM('mRes'); rnd++; prepareRound(); };
-  } else {
-    document.getElementById('resHead').innerText = 'ИГРА ОКОНЧЕНА';
-    document.getElementById('resTitle').innerText = 'Цель раунда не достигнута';
-    document.getElementById('resTitle').style.color = '#ff3b6b';
-    document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
-    document.getElementById('resEn').innerText = '0';
-    document.getElementById('resSh').innerText = '💔';
-    document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
-    document.getElementById('resSub').innerText = 'Награда начислена в профиль';
-    document.getElementById('resBtn').innerText = 'В МЕНЮ';
-    document.getElementById('resBtn').onclick = () => finishRun();
-  }
-  oM('mRes');
-}
-function finishRun() {
-  cM('mPau'); cM('mRes');
-  save.stars += Math.max(15, Math.floor(totScore / 4000));
-  if (gameMode === 'T' && totScore > save.bestT) save.bestT = totScore;
-  if (gameMode === 'E' && totScore > save.bestE) save.bestE = totScore;
-  saveGame(); toLobby();
-}
+
 function collideSegment(b, x1, y1, x2, y2, bounce) {
   const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
   const t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / lenSq));
@@ -437,5 +384,6 @@ function loop() {
   }
   requestAnimationFrame(loop);
 }
+
 updStars();
 loop();
