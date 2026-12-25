@@ -245,3 +245,206 @@ cv.addEventListener('pointerdown', e => {
   const x = (e.clientX - rc.left) * (cv.width / rc.width);
   const y = (e.clientY - rc.top) * (cv.height / rc.height);
   if (phase === 'PLACE') {
+    if (selectTargetType === 'rail_r' || selectTargetType === 'rail_l') {
+      const clampedY = Math.max(95, Math.min(340, y));
+      const clampedX = Math.max(70, Math.min(cv.width - 70, x));
+      if (gameMode === 'E' && rails.length >= 4) rails.shift();
+      if (selectTargetType === 'rail_r') rails.push({ x1: clampedX - 24, y1: clampedY - 12, x2: clampedX + 24, y2: clampedY + 12 });
+      else rails.push({ x1: clampedX + 24, y1: clampedY - 12, x2: clampedX - 24, y2: clampedY + 12 });
+      beginShooting();
+    } else if (selectTargetType === 'slot') {
+      const idx = Math.floor((x - 24) / ((cv.width - 48) / slots.length));
+      if (idx >= 0 && idx < slots.length) {
+        const capMax = gameMode === 'E' ? 100000 : 250000;
+        slots.splice(idx, 1, Math.min(capMax, slots.at(idx) + 3000));
+        slotFlash.splice(idx, 1, 1);
+        beginShooting();
+      }
+    }
+    return;
+  }
+  if (phase === 'PLAY' && currentShots.length > 0) {
+    const bType = currentShots.shift();
+    updUI(); vibro('hit');
+    balls.push({
+      x: cannon.x, y: 44,
+      vx: cannon.dir * 0.45 + (Math.random() - 0.5) * 0.4,
+      vy: 1.6, r: 7.5, gold: bType === 'G', trail: new Array()
+    });
+  }
+});
+
+function checkRoundEnd() {
+  if (phase !== 'PLAY') return;
+  if (currentShots.length === 0 && balls.length === 0) {
+    phase = 'END';
+    setTimeout(showRoundResult, 450);
+  }
+}
+
+function showRoundResult() {
+  const passed = rScore >= rGoal;
+  document.getElementById('rowShields').classList.toggle('hidden', gameMode !== 'E');
+  if (passed) {
+    vibro('win'); en += 1;
+    document.getElementById('resHead').innerText = 'РЕЗУЛЬТАТЫ';
+    document.getElementById('resTitle').innerText = 'Раунд ' + rnd + ' пройден!';
+    document.getElementById('resTitle').style.color = '#ff4dff';
+    document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
+    document.getElementById('resEn').innerText = '1';
+    document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
+    document.getElementById('resSub').innerText = 'Прогресс сохранен';
+    if (gameMode === 'T' && rnd >= 12) {
+      document.getElementById('resTitle').innerText = '🏆 ТУРНИР ПРОЙДЕН!';
+      document.getElementById('resBtn').innerText = 'ЗАБРАТЬ НАГРАДУ ⭐';
+      document.getElementById('resBtn').onclick = () => finishRun(false);
+    } else {
+      document.getElementById('resBtn').innerText = 'ПРОДОЛЖИТЬ';
+      document.getElementById('resBtn').onclick = () => { cM('mRes'); rnd++; prepareRound(); };
+    }
+  } else {
+    if (gameMode === 'E' && shields > 1) {
+      shields--;
+      document.getElementById('resHead').innerText = 'ЩИТ СРАБОТАЛ';
+      document.getElementById('resTitle').innerText = 'Цель не набрана (-1 🛡️)';
+      document.getElementById('resTitle').style.color = '#ffea00';
+      document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
+      document.getElementById('resEn').innerText = '0';
+      document.getElementById('resSh').innerText = '🛡️'.repeat(shields);
+      document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
+      document.getElementById('resSub').innerText = 'Забег продолжается!';
+      document.getElementById('resBtn').innerText = 'ДАЛЬШЕ';
+      document.getElementById('resBtn').onclick = () => { cM('mRes'); rnd++; prepareRound(); };
+    } else {
+      document.getElementById('resHead').innerText = 'ИГРА ОКОНЧЕНА';
+      document.getElementById('resTitle').innerText = 'Цель раунда не достигнута';
+      document.getElementById('resTitle').style.color = '#ff3b6b';
+      document.getElementById('resRnd').innerText = rScore.toLocaleString('ru-RU');
+      document.getElementById('resEn').innerText = '0';
+      document.getElementById('resSh').innerText = '💔';
+      document.getElementById('resTot').innerText = totScore.toLocaleString('ru-RU');
+      document.getElementById('resSub').innerText = 'Награда начислена в профиль';
+      document.getElementById('resBtn').innerText = 'В МЕНЮ';
+      document.getElementById('resBtn').onclick = () => finishRun(false);
+    }
+  }
+  oM('mRes');
+}
+
+function finishRun(fromPause) {
+  cM('mPau'); cM('mRes');
+  const reward = Math.max(15, Math.floor(totScore / 4000));
+  save.stars += reward;
+  if (gameMode === 'T' && totScore > save.bestT) save.bestT = totScore;
+  if (gameMode === 'E' && totScore > save.bestE) save.bestE = totScore;
+  saveGame(); toLobby();
+}
+
+function collideSegment(b, x1, y1, x2, y2, bounce) {
+  const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+  const t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / lenSq));
+  const px = x1 + t * dx, py = y1 + t * dy, dist = Math.hypot(b.x - px, b.y - py);
+  if (dist < b.r + 3.5 && dist > 0.001) {
+    const nx = (b.x - px) / dist, ny = (b.y - py) / dist, dot = b.vx * nx + b.vy * ny;
+    if (dot < 0) { b.vx -= (1 + bounce) * dot * nx; b.vy -= (1 + bounce) * dot * ny; }
+    b.x = px + nx * (b.r + 4); b.y = py + ny * (b.r + 4);
+    return true;
+  }
+  return false;
+}
+
+function loop() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  cannon.x += cannon.dir * cannon.speed;
+  if (cannon.x >= cannon.maxX) { cannon.x = cannon.maxX; cannon.dir = -1; }
+  if (cannon.x <= cannon.minX) { cannon.x = cannon.minX; cannon.dir = 1; }
+  ctx.save();
+  ctx.fillStyle = '#2b1854'; ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(cannon.x - 16, 6, 32, 26, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#00f0ff'; ctx.fillRect(cannon.x - 12, 32, 24, 5);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = '#1b2847'; ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 60);
+  sideBumpers.slice(0, 6).forEach(s => ctx.lineTo(s.x2, s.y2));
+  ctx.lineTo(0, 395); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cv.width, 60);
+  sideBumpers.slice(6, 12).forEach(s => ctx.lineTo(s.x2, s.y2));
+  ctx.lineTo(cv.width, 395); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  rails.forEach(r => {
+    ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke();
+  });
+  pegs.forEach(p => {
+    if (p.hit > 0) p.hit -= 0.06;
+    ctx.beginPath();
+    const rad = p.r + p.hit * 2.5;
+    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    if (p.type === 'G') {
+      ctx.fillStyle = p.hit > 0 ? '#fff' : '#ffd700'; ctx.fill();
+      ctx.strokeStyle = '#ff9900'; ctx.lineWidth = 1.5; ctx.stroke();
+    } else if (p.type === 'P') {
+      ctx.fillStyle = p.hit > 0 ? '#fff' : '#ff33ff'; ctx.fill();
+      ctx.strokeStyle = '#b84dff'; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      ctx.fillStyle = p.hit > 0 ? '#00f0ff' : '#c2b2e6'; ctx.fill();
+    }
+  });
+  const marginX = 24, slotAreaW = cv.width - marginX * 2, sw = slotAreaW / slots.length;
+  const slotTop = cv.height - 82, slotH = 74;
+  slots.forEach((val, i) => {
+    const sx = marginX + i * sw, fl = slotFlash.at(i);
+    if (fl > 0) slotFlash.splice(i, 1, Math.max(0, fl - 0.05));
+    const isCenter = i === 3, isHigh = val >= 5000;
+    ctx.fillStyle = fl > 0 ? '#ff66ff' : (isCenter ? '#4a148c' : (isHigh ? '#311b6b' : '#1f1047'));
+    ctx.strokeStyle = selectTargetType === 'slot' ? '#ffea00' : (isCenter ? '#ff00ff' : '#00e5ff');
+    ctx.lineWidth = selectTargetType === 'slot' ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.roundRect(sx + 2, slotTop, sw - 4, slotH, 6); ctx.fill(); ctx.stroke();
+    ctx.save();
+    ctx.translate(sx + sw / 2, slotTop + slotH / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = isHigh ? '#ffea00' : '#00f0ff'; ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(val * mult, 0, 0);
+    ctx.restore();
+  });
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls.at(i);
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > 7) b.trail.shift();
+    b.vy += 0.22; b.x += b.vx; b.y += b.vy;
+    if (b.x < 26) { b.x = 26; b.vx = Math.abs(b.vx) * 0.7; }
+    if (b.x > cv.width - 26) { b.x = cv.width - 26; b.vx = -Math.abs(b.vx) * 0.7; }
+    sideBumpers.forEach(s => { if (collideSegment(b, s.x1, s.y1, s.x2, s.y2, 0.65)) vibro('hit'); });
+    rails.forEach(r => { if (collideSegment(b, r.x1, r.y1, r.x2, r.y2, 0.75)) vibro('hit'); });
+    pegs.forEach(p => {
+      const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+      if (d < b.r + p.r && d > 0.001) {
+        p.hit = 1; vibro('hit');
+        if (p.type === 'G') {
+          const bonus = 500 * mult * (b.gold ? 2 : 1);
+          rScore += bonus; totScore += bonus; updUI();
+        } else if (p.type === 'P') { b.gold = true; }
+        const ang = Math.atan2(dy, dx), spd = Math.max(1.8, Math.hypot(b.vx, b.vy) * 0.62);
+        b.vx = Math.cos(ang) * spd + (Math.random() - 0.5) * 0.55;
+        b.vy = Math.sin(ang) * spd;
+        b.x = p.x + Math.cos(ang) * (b.r + p.r + 0.5);
+        b.y = p.y + Math.sin(ang) * (b.r + p.r + 0.5);
+      }
+    });
+    b.trail.forEach((pt, idx) => {
+      const alpha = (idx + 1) / b.trail.length * 0.45;
+      ctx.fillStyle = b.gold ? 'rgba(255, 200, 0, ' + alpha + ')' : 'rgba(220, 0, 255, ' + alpha + ')';
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r * ((idx + 1) / b.trail.length), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = b.gold ? '#ffea00' : '#00f0ff'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (b.y > slotTop + 8) {
+      let idx = Math.floor((b.x - marginX) / sw);
+      idx = Math.max(0, Math.min(slots.length - 1, idx));
+      const gained = slots.at(idx) * mult * (b.gold ? 2 : 1);
+      rScore += gained; totScore += gained;
+      slotFlash.splice(idx, 1, 1); vibro('slot');
+      if (rScore >= energyThreshold) {
+        en++; energyThreshold += Math.max(8000, Math.floor(rGoal * 0.8));
