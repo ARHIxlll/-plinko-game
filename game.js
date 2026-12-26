@@ -5,23 +5,24 @@ let userName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initData
 const defSave = {
   stars: 100, bestT: 0, bestE: 0, bestC: 0, totalEarned: 0,
   vibro: true, audio: true, ctrl: 'auto', trail: 'none',
-  owned: ['none', 'smoke', 'pickme', 'neon', 'fire', 'rainbow', 'emperor'],
-  dailyDay: '', dailyRounds: 0, dailyClaimed: []
+  owned: new Array('none', 'smoke', 'pickme', 'neon', 'fire', 'rainbow', 'supernova'),
+  dailyDay: '', dailyRounds: 0, dailyClaimed: new Array(),
+  bonusStartShield: 0, bonusStartMagnet: false
 };
-let save = Object.assign({}, defSave, JSON.parse(localStorage.getItem('luck_v30') || '{}'));
+let save = Object.assign({}, defSave, JSON.parse(localStorage.getItem('luck_v40') || '{}'));
 if (!Array.isArray(save.owned)) save.owned = defSave.owned.slice();
 
 function saveGame() {
   const raw = JSON.stringify(save);
-  localStorage.setItem('luck_v30', raw);
+  localStorage.setItem('luck_v40', raw);
   if (tg && tg.CloudStorage) {
-    try { tg.CloudStorage.setItem('luck_v30', raw); } catch (e) {}
+    try { tg.CloudStorage.setItem('luck_v40', raw); } catch (e) {}
   }
 }
 
 if (tg && tg.CloudStorage) {
   try {
-    tg.CloudStorage.getItem('luck_v30', (err, val) => {
+    tg.CloudStorage.getItem('luck_v40', (err, val) => {
       if (!err && val) {
         const cloud = JSON.parse(val);
         save = Object.assign({}, defSave, save, cloud);
@@ -85,19 +86,20 @@ function oM(id) {
   if (id === 'mShop') renderShop();
   if (id === 'mDaily') renderDaily();
   if (id === 'mGoal') updGoalModal();
+  if (id === 'mWheel') { document.getElementById('wheelRes').innerText = ''; document.getElementById('wheelBox').style.transform = 'rotate(0deg)'; }
   document.getElementById(id).classList.add('on');
 }
 function cM(id) { document.getElementById(id).classList.remove('on'); }
 
-const trailShop = [
+const trailShop = new Array(
   { id: 'none', name: 'Без следа (Базовый)', tag: 'База' },
   { id: 'smoke', name: '💨 Дымчатый серый', tag: 'Релиз: 1 друг' },
-  { id: 'pickme', name: '🌸 Пикми неон', tag: 'Релиз: 15 мин' },
+  { id: 'pickme', name: '🌸 Пушистый Пикми + блёстки', tag: 'Релиз: 15 мин' },
   { id: 'neon', name: '⚡ Неоновый циан', tag: 'Релиз: 1 час' },
   { id: 'fire', name: '🔥 Огненное пламя', tag: 'Релиз: 3 часа' },
   { id: 'rainbow', name: '🌈 Радужный перелив', tag: 'Релиз: ⭐' },
-  { id: 'emperor', name: '👑 Золотой Император', tag: 'Релиз: 5M очков' }
-];
+  { id: 'supernova', name: '🌌 Космическая Сверхновая', tag: 'Релиз: 5M очков' }
+);
 
 function renderShop() {
   const box = document.getElementById('trailList'); box.innerHTML = '';
@@ -111,14 +113,37 @@ function renderShop() {
   });
 }
 
+let wheelSpinning = false;
+function spinWheel() {
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+  const wb = document.getElementById('wheelBox'), wr = document.getElementById('wheelRes');
+  wr.innerText = 'Крутим...';
+  wb.style.transform = 'rotate(' + (720 + Math.floor(Math.random() * 360)) + 'deg)';
+  const prizes = new Array(
+    { w: 35, ico: '⚡', txt: '+5 Энергии на следующий забег!', fn: () => { en += 5; } },
+    { w: 25, ico: '⭐', txt: '+150 Звёзд на баланс!', fn: () => { save.stars += 150; } },
+    { w: 15, ico: '🟡', txt: 'Бесплатный «Золотой старт» активирован!', fn: () => { buySuper(); } },
+    { w: 12, ico: '🛡️', txt: '+1 Запасной щит на следующую игру!', fn: () => { save.bonusStartShield = 1; } },
+    { w: 10, ico: '🧲', txt: 'Магнит на поле со старта забега!', fn: () => { save.bonusStartMagnet = true; } },
+    { w: 3, ico: '👑', txt: 'ДЖЕКПОТ! +500 ⭐ и +5 ⚡!', fn: () => { save.stars += 500; en += 5; } }
+  );
+  let r = Math.random() * 100, chosen = prizes.at(0);
+  for (let i = 0; i < prizes.length; i++) { r -= prizes.at(i).w; if (r <= 0) { chosen = prizes.at(i); break; } }
+  setTimeout(() => {
+    wb.innerText = chosen.ico; wr.innerText = chosen.txt;
+    chosen.fn(); saveGame(); updStars(); playSnd('win'); vibro('win');
+    wheelSpinning = false;
+  }, 650);
+}
 function renderDaily() {
   const today = new Date().toISOString().slice(0, 10);
-  if (save.dailyDay !== today) { save.dailyDay = today; save.dailyRounds = 0; save.dailyClaimed = []; saveGame(); }
-  const tasks = [
+  if (save.dailyDay !== today) { save.dailyDay = today; save.dailyRounds = 0; save.dailyClaimed = new Array(); saveGame(); }
+  const tasks = new Array(
     { id: 1, title: 'Испытание 1: Пройти 4 раунда', need: 4, rew: 50 },
     { id: 2, title: 'Испытание 2: Пройти 8 раундов', need: 8, rew: 150 },
     { id: 3, title: 'Испытание 3: Пройти 12 раундов', need: 12, rew: 300 }
-  ];
+  );
   const box = document.getElementById('dailyList'); box.innerHTML = '';
   tasks.forEach(tk => {
     const claimed = save.dailyClaimed.includes(tk.id), done = save.dailyRounds >= tk.need;
@@ -143,7 +168,23 @@ function updStars() {
   document.getElementById('ctlTap').classList.toggle('on', save.ctrl === 'tap');
   document.getElementById('ctlDrag').classList.toggle('on', save.ctrl === 'drag');
 }
+
 let gameMode = 'T', superActive = false, tourneyEnd = Date.now() + 1800000;
+const botNicks = new Array(
+  'Артём_77', 'KazanBoy', 'Lera_Vibe', 'Максим К.', 'ShadowKing', 'Даня_Pro',
+  'NeonFox', 'Вика ✨', 'Rustam_01', 'Тимур Г.', 'Mila_Play', 'Sanya_Top',
+  'Димон_VIP', 'Kira_Star', 'Влад С.', 'LuckyStrike', 'Настя_99', 'Илья М.',
+  'CyberWolf', 'Алина_К', 'Роман_KZ', 'GIV_Master', 'Соня_Луна', 'Егор_2026',
+  'TurboBall', 'Денис_Р', 'Катя_Мур', 'ZeroGravity', 'Никита_О', 'Flash_TG'
+);
+let activeBots = new Array();
+
+function rollTourneyBots() {
+  const shuffled = botNicks.slice().sort(() => Math.random() - 0.5);
+  activeBots = new Array(shuffled.at(0), shuffled.at(1), shuffled.at(2), shuffled.at(3));
+}
+rollTourneyBots();
+
 function toLobby() {
   superActive = false;
   document.getElementById('btnSup').innerText = '⭐ Золотой (Бесплатно)';
@@ -167,17 +208,16 @@ function buySuper() {
   document.getElementById('btnSup').style.borderColor = '#00f0ff';
   playSnd('win');
 }
-
 function renderLobbyLB() {
   const box = document.getElementById('lbList'); box.innerHTML = '';
   const base = Math.max(45000, save.bestT);
-  const pool = [
-    { name: 'Денис К.', pts: Math.floor(base * 1.28), me: false },
-    { name: 'GIV_Pro', pts: Math.floor(base * 1.12), me: false },
-    { name: 'Foxy', pts: Math.floor(base * 0.85), me: false },
-    { name: 'Роман М.', pts: Math.floor(base * 0.52), me: false },
+  const pool = new Array(
+    { name: activeBots.at(0), pts: Math.floor(base * 1.28), me: false },
+    { name: activeBots.at(1), pts: Math.floor(base * 1.12), me: false },
+    { name: activeBots.at(2), pts: Math.floor(base * 0.85), me: false },
+    { name: activeBots.at(3), pts: Math.floor(base * 0.52), me: false },
     { name: userName + ' (Ты)', pts: save.bestT, me: true }
-  ].sort((a, b) => b.pts - a.pts);
+  ).sort((a, b) => b.pts - a.pts);
   pool.forEach((r, idx) => {
     const d = document.createElement('div');
     d.className = 'lb-row' + (r.me ? ' me' : '');
@@ -188,7 +228,7 @@ function renderLobbyLB() {
 
 setInterval(() => {
   let left = Math.max(0, Math.floor((tourneyEnd - Date.now()) / 1000));
-  if (left === 0) { tourneyEnd = Date.now() + 1800000; save.bestT = 0; renderLobbyLB(); }
+  if (left === 0) { tourneyEnd = Date.now() + 1800000; save.bestT = 0; rollTourneyBots(); renderLobbyLB(); }
   const m = String(Math.floor(left / 60)).padStart(2, '0'), s = String(left % 60).padStart(2, '0');
   const el = document.getElementById('tTimer');
   if (el) el.innerText = m + ':' + s;
@@ -201,13 +241,14 @@ let phase = 'UPGRADE', selCardIdx = -1, selectTargetType = '', bonusEn1 = false,
 let activeCtrl = 'auto', splitNext = false, goldRain = false, dragging = false;
 let questSlot = -1, questDone = false, questBonus = 3000, wallShape = 0;
 let sniperHits = 0, sniperNeed = 15, missionRewardPending = false;
-let ammoQueue = [], currentShots = [], balls = [], pegs = [], rails = [], fieldMagnets = [];
-let sideBumpers = [], floatTexts = [], sparks = [], cards = [];
+let ammoQueue = new Array(), currentShots = new Array(), balls = new Array(), pegs = new Array();
+let rails = new Array(), fieldMagnets = new Array(), sideBumpers = new Array(), floatTexts = new Array(), sparks = new Array(), cards = new Array();
 let slots = new Array(1000, 5000, 0, 6000, 0, 5000, 1000);
 let slotFlash = new Array(0, 0, 0, 0, 0, 0, 0);
+let slotPortals = new Array(0, 0, 0, 0, 0, 0, 0);
 let cannon = { x: 190, dir: 1, speed: 2.2, minX: 66, maxX: 314 };
 
-const upgradePool = [
+const upgradePool = new Array(
   { id: 'norm_ball', rar: 'common', tag: '★ ОБЫЧНАЯ', w: 18, ico: '🔵', title: '+1 Шар', desc: 'Больше бросков' },
   { id: 'rail_r', rar: 'common', tag: '★ ОБЫЧНАЯ', w: 20, ico: '📐', title: 'Рельс вправо', desc: 'Строить коробку' },
   { id: 'rail_l', rar: 'common', tag: '★ ОБЫЧНАЯ', w: 20, ico: '📐', title: 'Рельс влево', desc: 'Строить коробку' },
@@ -215,38 +256,38 @@ const upgradePool = [
   { id: 'gold_ball', rar: 'rare', tag: '★★ РЕДКАЯ', w: 14, ico: '🟡', title: '+1 Золотой', desc: 'Очки x2 за всё' },
   { id: 'pin_farm', rar: 'rare', tag: '★★ РЕДКАЯ', w: 15, ico: '🌟', title: '2 Фарм-пина', desc: '+400 за каждый удар' },
   { id: 'pin_pink', rar: 'rare', tag: '★★ РЕДКАЯ', w: 13, ico: '🔮', title: '2 Неон-пина', desc: 'Золотит шар' },
+  { id: 'portal_slot', rar: 'epic', tag: '★★★ ЭПИК', w: 11, ico: '🌀', title: 'Портал-лунка', desc: 'Сброс шара 4 раза' },
   { id: 'magnet_u', rar: 'epic', tag: '★★★ ЭПИК', w: 10, ico: '🧲', title: 'Магнит-подкова', desc: 'Поставить на поле' },
   { id: 'split_shot', rar: 'epic', tag: '★★★ ЭПИК', w: 8, ico: '⚡', title: 'Мульти-выстрел', desc: '1-й шар надвое' },
   { id: 'pin_bomb', rar: 'epic', tag: '★★★ ЭПИК', w: 8, ico: '💣', title: 'Взрывной пин', desc: 'Волна очков +4000' },
   { id: 'gold_rain', rar: 'legend', tag: '👑 ЛЕГЕНДА', w: 3, ico: '👑', title: 'Золотой дождь', desc: 'Все шары x2 на раунд' },
   { id: 'slot_x2', rar: 'legend', tag: '👑 ЛЕГЕНДА', w: 3, ico: '💎', title: 'Джекпот x2', desc: 'Удвоить желоб' }
-];
-
+);
 function buildWalls(shape) {
   wallShape = shape % 2;
   if (wallShape === 1) {
-    sideBumpers = [
+    sideBumpers = new Array(
       { x1: 0, y1: 55, x2: 52, y2: 145 }, { x1: 52, y1: 145, x2: 34, y2: 230 },
       { x1: 34, y1: 230, x2: 48, y2: 310 }, { x1: 48, y1: 310, x2: 22, y2: 390 },
       { x1: 22, y1: 390, x2: 22, y2: 390 }, { x1: 22, y1: 390, x2: 22, y2: 390 },
       { x1: cv.width, y1: 55, x2: cv.width - 52, y2: 145 }, { x1: cv.width - 52, y1: 145, x2: cv.width - 34, y2: 230 },
       { x1: cv.width - 34, y1: 230, x2: cv.width - 48, y2: 310 }, { x1: cv.width - 48, y1: 310, x2: cv.width - 22, y2: 390 },
       { x1: cv.width - 22, y1: 390, x2: cv.width - 22, y2: 390 }, { x1: cv.width - 22, y1: 390, x2: cv.width - 22, y2: 390 }
-    ];
+    );
   } else {
-    sideBumpers = [
+    sideBumpers = new Array(
       { x1: 0, y1: 55, x2: 38, y2: 115 }, { x1: 38, y1: 115, x2: 26, y2: 175 },
       { x1: 26, y1: 175, x2: 44, y2: 235 }, { x1: 44, y1: 235, x2: 28, y2: 295 },
       { x1: 28, y1: 295, x2: 42, y2: 355 }, { x1: 42, y1: 355, x2: 24, y2: 390 },
       { x1: cv.width, y1: 55, x2: cv.width - 38, y2: 115 }, { x1: cv.width - 38, y1: 115, x2: cv.width - 26, y2: 175 },
       { x1: cv.width - 26, y1: 175, x2: cv.width - 44, y2: 235 }, { x1: cv.width - 44, y1: 235, x2: cv.width - 28, y2: 295 },
       { x1: cv.width - 28, y1: 295, x2: cv.width - 42, y2: 355 }, { x1: cv.width - 42, y1: 355, x2: cv.width - 24, y2: 390 }
-    ];
+    );
   }
 }
 
 function buildBoard(layoutIdx) {
-  pegs = [];
+  pegs = new Array();
   const mode = layoutIdx % 4;
   for (let r = 0; r < 8; r++) {
     let cols = r % 2 === 0 ? 6 : 5;
@@ -261,17 +302,22 @@ function buildBoard(layoutIdx) {
 }
 
 function startGame() {
-  rnd = 1; totScore = 0; en = 2; mult = 1; shields = 3; rails = []; fieldMagnets = [];
+  rnd = 1; totScore = 0; mult = 1; rails = new Array(); fieldMagnets = new Array();
+  shields = 3 + (save.bonusStartShield || 0);
+  if (save.bonusStartMagnet) fieldMagnets.push({ x: cv.width / 2, y: 230, r: 58 });
+  save.bonusStartShield = 0; save.bonusStartMagnet = false; saveGame();
   sniperHits = 0; missionRewardPending = false;
   slots = new Array(1000, 5000, 0, 6000, 0, 5000, 1000);
   slotFlash = new Array(0, 0, 0, 0, 0, 0, 0);
-  ammoQueue = ['N', 'N', 'N', 'N', 'N'];
+  slotPortals = new Array(0, 0, 0, 0, 0, 0, 0);
+  ammoQueue = new Array('N', 'N', 'N', 'N', 'N');
   if (superActive) ammoQueue.push('G');
-  balls = []; floatTexts = []; sparks = [];
+  balls = new Array(); floatTexts = new Array(); sparks = new Array();
   buildWalls(Math.floor(Math.random() * 2));
   buildBoard(gameMode === 'T' ? 0 : Math.floor(Math.random() * 4));
   goScr('s2'); prepareRound();
 }
+
 function getRoundGoal(r) {
   if (gameMode === 'T') return goalsT.at(Math.min(r - 1, goalsT.length - 1));
   return Math.floor(8000 * Math.pow(1.4, r - 1) / 500) * 500;
@@ -284,7 +330,6 @@ function updGoalModal() {
   document.getElementById('gMisName').innerText = 'Миссия: «Снайпер»';
   document.getElementById('gMisDesc').innerText = 'Попади в отмеченный слот ◎ ' + sniperNeed + ' раз (' + sniperHits + '/' + sniperNeed + ')';
 }
-
 function prepareRound() {
   rGoal = getRoundGoal(rnd); rScore = 0; bonusEn1 = false; bonusEn2 = false;
   selCardIdx = -1; selectTargetType = ''; phase = 'UPGRADE';
@@ -322,8 +367,9 @@ function switchBottomPanel(m) {
 }
 
 function rollCards() {
-  cards = [];
-  const pool = missionRewardPending ? upgradePool.filter(u => u.rar === 'epic' || u.rar === 'legend') : upgradePool.slice();
+  cards = new Array();
+  let basePool = gameMode === 'T' ? upgradePool.filter(u => u.id !== 'portal_slot') : upgradePool.slice();
+  const pool = missionRewardPending ? basePool.filter(u => u.rar === 'epic' || u.rar === 'legend') : basePool;
   missionRewardPending = false;
   for (let i = 0; i < 3; i++) {
     let totalW = 0; pool.forEach(item => totalW += item.w);
@@ -341,6 +387,7 @@ function rerollCards() {
   if (en < 2) { oM('mBon'); return; }
   en -= 2; selCardIdx = -1; selectTargetType = ''; rollCards(); updUI();
 }
+
 function renderCards() {
   const row = document.getElementById('cardsRow'); row.innerHTML = '';
   cards.forEach((c, i) => {
@@ -350,6 +397,7 @@ function renderCards() {
     el.onclick = () => pickCard(i); row.appendChild(el);
   });
 }
+
 function pickCard(i) {
   if (phase !== 'UPGRADE' && phase !== 'PLACE') return;
   selCardIdx = i; renderCards(); const c = cards.at(i);
@@ -363,9 +411,9 @@ function pickCard(i) {
   } else if (c.id === 'magnet_u') {
     phase = 'PLACE'; selectTargetType = 'magnet_u';
     document.getElementById('upHint').innerText = '👇 ТАПНИ В ЛЮБОЕ МЕСТО ПОЛЯ — ПОСТАВИТЬ МАГНИТ';
-  } else if (c.id === 'slot_up' || c.id === 'slot_x2') {
+  } else if (c.id === 'slot_up' || c.id === 'slot_x2' || c.id === 'portal_slot') {
     phase = 'PLACE'; selectTargetType = c.id;
-    document.getElementById('upHint').innerText = '👇 НАЖМИ НА ЛЮБОЙ ЖЕЛОБ ВНИЗУ';
+    document.getElementById('upHint').innerText = c.id === 'portal_slot' ? '🌀 НАЖМИ НА ЛЮБОЙ ЖЕЛОБ ВНИЗУ ДЛЯ ПОРТАЛА' : '👇 НАЖМИ НА ЛЮБОЙ ЖЕЛОБ ВНИЗУ';
   } else if (c.id === 'pin_farm' || c.id === 'pin_pink' || c.id === 'pin_bomb') {
     let added = 0, need = c.id === 'pin_bomb' ? 1 : 2;
     const tCode = c.id === 'pin_farm' ? 'G' : (c.id === 'pin_pink' ? 'P' : 'B');
@@ -375,7 +423,6 @@ function pickCard(i) {
     beginShooting();
   }
 }
-
 function beginShooting() {
   phase = 'PLAY'; selectTargetType = '';
   currentShots = goldRain ? ammoQueue.map(() => 'G') : ammoQueue.slice();
@@ -402,6 +449,11 @@ function updUI() {
   });
   document.getElementById('enVal').innerText = en;
   document.getElementById('enBadge').innerText = en;
+  const btnR = document.getElementById('btnReroll');
+  if (btnR) {
+    btnR.classList.toggle('reroll-glow', en >= 2);
+    btnR.classList.toggle('reroll-dim', en < 2);
+  }
   document.getElementById('scCur').innerText = rScore.toLocaleString('ru-RU');
   document.getElementById('scGoal').innerText = rGoal.toLocaleString('ru-RU') + (rScore >= rGoal ? ' ✔️' : '');
   document.getElementById('progFill').style.width = Math.min(100, (rScore / rGoal) * 100) + '%';
@@ -413,10 +465,10 @@ function fireBall() {
   cannonRecoil = 7;
   const isG = bType === 'G' || goldRain;
   const baseVx = activeCtrl === 'auto' ? cannon.dir * 0.45 : (Math.random() - 0.5) * 0.25;
-  balls.push({ x: cannon.x, y: 48, vx: baseVx, vy: 1.8, r: 10, gold: isG, hits: 0, maxHits: 45, trail: [] });
+  balls.push({ x: cannon.x, y: 48, vx: baseVx, vy: 1.8, r: 10, gold: isG, hits: 0, maxHits: 45, trail: new Array() });
   if (splitNext) {
     splitNext = false;
-    balls.push({ x: cannon.x + 8, y: 48, vx: baseVx + 1.4, vy: 1.8, r: 10, gold: isG, hits: 0, maxHits: 45, trail: [] });
+    balls.push({ x: cannon.x + 8, y: 48, vx: baseVx + 1.4, vy: 1.8, r: 10, gold: isG, hits: 0, maxHits: 45, trail: new Array() });
   }
 }
 
@@ -424,6 +476,7 @@ function getCanvasPos(e) {
   const rc = cv.getBoundingClientRect();
   return { x: (e.clientX - rc.left) * (cv.width / rc.width), y: (e.clientY - rc.top) * (cv.height / rc.height) };
 }
+
 cv.addEventListener('pointerdown', e => {
   const pt = getCanvasPos(e);
   if (phase === 'PLACE') {
@@ -454,11 +507,16 @@ cv.addEventListener('pointerdown', e => {
       } else {
         document.getElementById('upHint').innerText = '⚠️ СТАВЬ МАГНИТ ВНУТРИ ЗОНЫ ПИНОВ!';
       }
-    } else if (selectTargetType === 'slot_up' || selectTargetType === 'slot_x2') {
+    } else if (selectTargetType === 'slot_up' || selectTargetType === 'slot_x2' || selectTargetType === 'portal_slot') {
       const idx = Math.floor((pt.x - 24) / ((cv.width - 48) / slots.length));
       if (idx >= 0 && idx < slots.length) {
-        const cur = slots.at(idx), nextV = selectTargetType === 'slot_x2' ? Math.max(1000, cur) * 2 : cur + 3000;
-        slots.splice(idx, 1, Math.min(500000, nextV)); slotFlash.splice(idx, 1, 1); playSnd('slot'); beginShooting();
+        if (selectTargetType === 'portal_slot') {
+          slotPortals.splice(idx, 1, 4);
+        } else {
+          const cur = slots.at(idx), nextV = selectTargetType === 'slot_x2' ? Math.max(1000, cur) * 2 : cur + 3000;
+          slots.splice(idx, 1, Math.min(500000, nextV));
+        }
+        slotFlash.splice(idx, 1, 1); playSnd('slot'); beginShooting();
       }
     }
     return;
@@ -468,7 +526,6 @@ cv.addEventListener('pointerdown', e => {
   else if (activeCtrl === 'tap') { cannon.x = Math.max(cannon.minX, Math.min(cannon.maxX, pt.x)); fireBall(); }
   else if (activeCtrl === 'drag') { cv.setPointerCapture(e.pointerId); dragging = true; cannon.x = Math.max(cannon.minX, Math.min(cannon.maxX, pt.x)); }
 });
-
 cv.addEventListener('pointermove', e => {
   if (dragging && activeCtrl === 'drag' && phase === 'PLAY') {
     e.preventDefault();
@@ -483,17 +540,17 @@ function checkRoundEnd() {
     phase = 'END'; setTimeout(showRoundResult, 450);
   }
 }
+
 function showRoundResult() {
   const passed = rScore >= rGoal;
   document.getElementById('rowShields').classList.toggle('hidden', gameMode === 'T');
   document.getElementById('resMis').innerText = sniperHits + '/' + sniperNeed;
   document.getElementById('resSaveBtn').classList.add('hidden');
-  document.getElementById('resRestartBtn').classList.toggle('hidden', gameMode !== 'T');
 
   if (passed) {
     vibro('win'); playSnd('win'); en += 1;
     const today = new Date().toISOString().slice(0, 10);
-    if (save.dailyDay !== today) { save.dailyDay = today; save.dailyRounds = 0; save.dailyClaimed = []; }
+    if (save.dailyDay !== today) { save.dailyDay = today; save.dailyRounds = 0; save.dailyClaimed = new Array(); }
     save.dailyRounds++; saveGame();
 
     document.getElementById('resHead').innerText = 'РЕЗУЛЬТАТЫ';
@@ -541,7 +598,7 @@ function showRoundResult() {
 }
 
 function rescueRound() {
-  cM('mRes'); phase = 'PLAY'; currentShots = ['G'];
+  cM('mRes'); phase = 'PLAY'; currentShots = new Array('G');
   switchBottomPanel('PLAY'); updUI();
 }
 
@@ -580,25 +637,20 @@ function addSparks(x, y, col) {
 function drawCannon(x, recoil) {
   const cy = 6 - recoil;
   ctx.save();
-  // Лазерный прицел в режиме перетягивания
   if (dragging && activeCtrl === 'drag' && phase === 'PLAY') {
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
     ctx.beginPath(); ctx.moveTo(x, cy + 38); ctx.lineTo(x, 380); ctx.stroke(); ctx.setLineDash([]);
   }
-  // Верхняя турбина и обода
   const bodyGrad = ctx.createLinearGradient(x - 24, 0, x + 24, 0);
   bodyGrad.addColorStop(0, '#131d36'); bodyGrad.addColorStop(0.5, '#354b82'); bodyGrad.addColorStop(1, '#131d36');
   ctx.fillStyle = bodyGrad; ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(x - 22, cy, 44, 18, 5); ctx.fill(); ctx.stroke();
-  // Боковые стабилизаторы
   ctx.fillStyle = '#1b2847';
   ctx.fillRect(x - 27, cy + 4, 5, 14); ctx.fillRect(x + 22, cy + 4, 5, 14);
-  // Светящееся сопло-купол
   const nextIsGold = (currentShots.at(0) === 'G') || goldRain;
   ctx.beginPath(); ctx.arc(x, cy + 20, 15, 0, Math.PI);
   ctx.fillStyle = nextIsGold ? 'rgba(255, 215, 0, 0.25)' : 'rgba(0, 240, 255, 0.25)'; ctx.fill();
   ctx.strokeStyle = nextIsGold ? '#ffd700' : '#00f0ff'; ctx.lineWidth = 2.5; ctx.stroke();
-  // Заряженный шар внутри сопла
   if (phase === 'PLAY' && currentShots.length > 0) {
     ctx.beginPath(); ctx.arc(x, cy + 23, 7.5, 0, Math.PI * 2);
     ctx.fillStyle = nextIsGold ? '#ffea00' : '#00e5ff'; ctx.fill();
@@ -608,33 +660,31 @@ function drawCannon(x, recoil) {
 }
 
 function drawSlots(marginX, sw, slotTop, slotH) {
-  // Фон желобов с глубиной
   slots.forEach((val, i) => {
-    const sx = marginX + i * sw, fl = slotFlash.at(i), neg = val < 0, isQ = !questDone && i === questSlot;
+    const sx = marginX + i * sw, fl = slotFlash.at(i), neg = val < 0, isQ = !questDone && i === questSlot, pLeft = slotPortals.at(i);
     if (fl > 0) slotFlash.splice(i, 1, Math.max(0, fl - 0.05));
     const g = ctx.createLinearGradient(0, slotTop, 0, slotTop + slotH);
     g.addColorStop(0, 'rgba(13, 5, 29, 0.2)');
-    g.addColorStop(1, fl > 0 ? 'rgba(255, 77, 255, 0.65)' : (neg ? 'rgba(255, 59, 107, 0.45)' : (isQ ? 'rgba(0, 255, 136, 0.38)' : (val >= 5000 ? 'rgba(255, 215, 0, 0.32)' : 'rgba(0, 229, 255, 0.22)'))));
+    g.addColorStop(1, pLeft > 0 ? 'rgba(0, 240, 255, 0.55)' : (fl > 0 ? 'rgba(255, 77, 255, 0.65)' : (neg ? 'rgba(255, 59, 107, 0.45)' : (isQ ? 'rgba(0, 255, 136, 0.38)' : (val >= 5000 ? 'rgba(255, 215, 0, 0.32)' : 'rgba(0, 229, 255, 0.22)')))));
     ctx.fillStyle = g; ctx.fillRect(sx + 3, slotTop + 6, sw - 6, slotH - 6);
-    // Светящаяся платформа на дне желоба
-    ctx.fillStyle = neg ? '#ff3b6b' : (isQ ? '#00ff88' : (val >= 5000 ? '#ffea00' : '#00f0ff'));
+    ctx.fillStyle = pLeft > 0 ? '#00f0ff' : (neg ? '#ff3b6b' : (isQ ? '#00ff88' : (val >= 5000 ? '#ffea00' : '#00f0ff')));
     ctx.fillRect(sx + 5, slotTop + slotH - 5, sw - 10, 4);
-    // Мишень ◎ над целевым желобом
-    if (isQ) {
+    if (pLeft > 0) {
+      ctx.fillStyle = '#00f0ff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🌀' + pLeft, sx + sw / 2, slotTop - 10);
+    } else if (isQ) {
       ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(sx + sw / 2, slotTop - 10, 6, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#00ff88'; ctx.beginPath(); ctx.arc(sx + sw / 2, slotTop - 10, 2, 0, Math.PI * 2); ctx.fill();
     }
-    // Вертикальные цифры очков
     ctx.save(); ctx.translate(sx + sw / 2, slotTop + slotH / 2 + 2); ctx.rotate(-Math.PI / 2);
     ctx.fillStyle = neg ? '#ff5277' : (isQ ? '#00ff88' : (val >= 5000 ? '#ffea00' : '#fff'));
     ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(val * mult, 0, 0); ctx.restore();
   });
-  // Объёмные неоновые перегородки между желобами
   for (let i = 0; i <= slots.length; i++) {
     const px = marginX + i * sw;
-    ctx.fillStyle = '#1b2847'; ctx.strokeStyle = selectTargetType.startsWith('slot') ? '#ffea00' : '#00e5ff'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#1b2847'; ctx.strokeStyle = selectTargetType.startsWith('slot') || selectTargetType === 'portal_slot' ? '#ffea00' : '#00e5ff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(px - 3, slotTop, 6, slotH, [3, 3, 0, 0]); ctx.fill(); ctx.stroke();
   }
 }
@@ -644,7 +694,6 @@ function loop() {
   if (cannonRecoil > 0) { cannonRecoil *= 0.78; if (cannonRecoil < 0.2) cannonRecoil = 0; }
   ctx.clearRect(0, 0, cv.width, cv.height);
 
-  // Тактическая сетка на фоне
   ctx.strokeStyle = 'rgba(0, 229, 255, 0.06)'; ctx.lineWidth = 1;
   for (let gx = 38; gx < cv.width; gx += 38) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }
   for (let gy = 40; gy < cv.height; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }
@@ -656,12 +705,10 @@ function loop() {
 
   drawCannon(cannon.x, cannonRecoil);
 
-  // Боковые техно-борта
   ctx.fillStyle = '#1b2847'; ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, 55); sideBumpers.slice(0, 6).forEach(s => ctx.lineTo(s.x2, s.y2)); ctx.lineTo(0, 390); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cv.width, 55); sideBumpers.slice(6, 12).forEach(s => ctx.lineTo(s.x2, s.y2)); ctx.lineTo(cv.width, 390); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  // Магниты-подковы на поле
   fieldMagnets.forEach(m => {
     ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0, 240, 255, 0.08)'; ctx.fill();
@@ -669,13 +716,11 @@ function loop() {
     ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🧲', m.x, m.y);
   });
 
-  // Рельсы конструктора
   rails.forEach(r => {
     ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 8; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke(); ctx.shadowBlur = 0;
   });
 
-  // Пины
   const placeRail = phase === 'PLACE' && (selectTargetType === 'rail_r' || selectTargetType === 'rail_l');
   pegs.forEach(p => {
     if (p.hit > 0) p.hit -= 0.06;
@@ -692,10 +737,13 @@ function loop() {
   drawSlots(marginX, sw, slotTop, slotH);
 
   const isPlayingScr = document.getElementById('s2').classList.contains('on') && !document.getElementById('mPau').classList.contains('on');
+  const maxTrailLen = save.trail === 'supernova' ? 22 : (save.trail === 'pickme' ? 14 : 10);
+
   for (let i = balls.length - 1; i >= 0; i--) {
     if (!isPlayingScr) break;
     const b = balls.at(i);
-    b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 10) b.trail.shift();
+    b.trail.push({ x: b.x, y: b.y });
+    while (b.trail.length > maxTrailLen) b.trail.shift();
 
     fieldMagnets.forEach(m => {
       const dx = m.x - b.x, dy = m.y - b.y, d = Math.hypot(dx, dy);
@@ -705,17 +753,14 @@ function loop() {
     b.vy += 0.24; b.x += b.vx; b.y += b.vy;
     if (b.x < 28) { b.x = 28; b.vx = Math.abs(b.vx) * 0.75 + 0.6; }
     if (b.x > cv.width - 28) { b.x = cv.width - 28; b.vx = -Math.abs(b.vx) * 0.75 - 0.6; }
-
     sideBumpers.forEach((s, idx) => { if (collideSegment(b, s.x1, s.y1, s.x2, s.y2, 0.75)) { b.vx += idx < 6 ? 1.1 : -1.1; b.vy = Math.max(b.vy, 1.2); vibro('hit'); playSnd('hit', 1); } });
     rails.forEach(r => { if (collideSegment(b, r.x1, r.y1, r.x2, r.y2, 0.8)) { b.hits++; vibro('hit'); playSnd('hit', 2); } });
 
-    // Физика ударов о перегородки желобов
     for (let sIdx = 0; sIdx <= slots.length; sIdx++) {
       const px = marginX + sIdx * sw;
       if (collideSegment(b, px, slotTop, px, slotTop + slotH, 0.65)) { b.hits++; vibro('hit'); }
     }
 
-    // Столкновения шаров друг с другом
     for (let j = i - 1; j >= 0; j--) {
       const b2 = balls.at(j), dx = b.x - b2.x, dy = b.y - b2.y, d = Math.hypot(dx, dy), minD = b.r + b2.r;
       if (d < minD && d > 0.01) {
@@ -726,7 +771,6 @@ function loop() {
       }
     }
 
-    // Столкновения с пинами и начисление фарм-очков
     pegs.forEach(p => {
       const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
       if (d < b.r + p.r && d > 0.001) {
@@ -742,31 +786,49 @@ function loop() {
       }
     });
 
-    // Взрыв шара при исчерпании 45 ударов прочности
     if (b.hits >= b.maxHits) {
       addSparks(b.x, b.y, '#ff1744'); addSparks(b.x, b.y, '#ffea00');
       floatTexts.push({ x: b.x, y: b.y - 8, txt: '💥 ПЕРЕГРЕВ!', life: 0.9, col: '#ff5277' });
       balls.splice(i, 1); checkRoundEnd(); continue;
     }
 
-    // Отрисовка шлейфов (включая Пикми и Золотой Император)
-    if (save.trail !== 'none') {
+    if (save.trail === 'pickme') {
+      if (Math.random() < 0.45) sparks.push({ x: b.x + (Math.random() - 0.5) * 14, y: b.y + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 1.2, vy: -0.5 - Math.random(), life: 0.9, col: Math.random() < 0.5 ? '#ffffff' : '#ffb6e6' });
+      b.trail.forEach((pt, idx) => {
+        const k = (idx + 1) / b.trail.length;
+        ctx.fillStyle = 'rgba(255, 130, 205, ' + (k * 0.42) + ')';
+        ctx.beginPath(); ctx.arc(pt.x + Math.sin(idx) * 2.5, pt.y, b.r * (0.6 + k * 0.75), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 225, 245, ' + (k * 0.55) + ')';
+        ctx.beginPath(); ctx.arc(pt.x - Math.cos(idx) * 2, pt.y, b.r * k * 0.65, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (save.trail === 'supernova') {
+      if (Math.random() < 0.55) sparks.push({ x: b.x + (Math.random() - 0.5) * 16, y: b.y + (Math.random() - 0.5) * 16, vx: (Math.random() - 0.5) * 1.8, vy: (Math.random() - 0.5) * 1.8, life: 1, col: Math.random() < 0.5 ? '#00f0ff' : '#ffd700' });
+      b.trail.forEach((pt, idx) => {
+        const k = (idx + 1) / b.trail.length, rad = b.r * (0.4 + k * 0.95);
+        const sg = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, rad);
+        sg.addColorStop(0, 'rgba(255, 250, 210, ' + (k * 0.85) + ')');
+        sg.addColorStop(0.45, 'rgba(224, 64, 251, ' + (k * 0.6) + ')');
+        sg.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
+        if (idx % 6 === 0) {
+          ctx.strokeStyle = 'rgba(0, 240, 255, ' + (k * 0.5) + ')'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, rad + 3, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+    } else if (save.trail !== 'none') {
       b.trail.forEach((pt, idx) => {
         const al = (idx + 1) / b.trail.length * 0.6;
         const cols = {
           smoke: 'rgba(180,190,210,' + al + ')',
-          pickme: 'rgba(255,105,180,' + al + ')',
           neon: 'rgba(0,240,255,' + al + ')',
           fire: 'rgba(255,110,0,' + al + ')',
-          rainbow: 'hsla(' + ((Date.now() / 4 + idx * 35) % 360) + ',100%,60%,' + al + ')',
-          emperor: 'rgba(255,215,0,' + (al * 1.2) + ')'
+          rainbow: 'hsla(' + ((Date.now() / 4 + idx * 35) % 360) + ',100%,60%,' + al + ')'
         };
         ctx.fillStyle = cols[save.trail] || cols.neon;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r * ((idx + 1) / b.trail.length), 0, Math.PI * 2); ctx.fill();
       });
     }
 
-    // Отрисовка шара с покраснением от износа
     const heat = Math.min(1, b.hits / b.maxHits);
     const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
     if (b.gold) { grad.addColorStop(0, '#fff9c4'); grad.addColorStop(0.5, '#ffea00'); grad.addColorStop(1, '#ff8f00'); }
@@ -778,7 +840,6 @@ function loop() {
     }
     ctx.strokeStyle = heat > 0.75 ? '#ff5277' : 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5; ctx.stroke();
 
-    // Попадание в желоб внизу
     if (b.y > slotTop + 26) {
       let idx = Math.max(0, Math.min(slots.length - 1, Math.floor((b.x - marginX) / sw)));
       let gained = slots.at(idx) * mult * (b.gold ? 2 : 1);
@@ -792,7 +853,17 @@ function loop() {
       if (!bonusEn1 && rScore >= rGoal * 3) { bonusEn1 = true; en++; floatTexts.push({ x: cv.width / 2, y: slotTop - 26, txt: 'ДОП. ЦЕЛЬ 1: +1 ⚡!', life: 1.1, col: '#00f0ff' }); }
       if (!bonusEn2 && rScore >= rGoal * 10) { bonusEn2 = true; en += 2; floatTexts.push({ x: cv.width / 2, y: slotTop - 26, txt: 'ДОП. ЦЕЛЬ 2: +2 ⚡!', life: 1.1, col: '#ffea00' }); }
       floatTexts.push({ x: marginX + idx * sw + sw / 2, y: slotTop - 6, txt: (gained >= 0 ? '+' : '') + gained.toLocaleString('ru-RU'), life: 1, col: gained < 0 ? '#ff3b6b' : (b.gold ? '#ffea00' : '#fff') });
-      updUI(); balls.splice(i, 1); checkRoundEnd();
+      updUI();
+
+      if (slotPortals.at(idx) > 0) {
+        slotPortals.splice(idx, 1, slotPortals.at(idx) - 1);
+        b.y = 48; b.x = Math.max(66, Math.min(314, b.x + (Math.random() - 0.5) * 40));
+        b.vy = 1.8; b.trail = new Array();
+        addSparks(b.x, b.y, '#00f0ff');
+        floatTexts.push({ x: marginX + idx * sw + sw / 2, y: slotTop - 24, txt: '🌀 ПОРТАЛ!', life: 1, col: '#00f0ff' });
+      } else {
+        balls.splice(i, 1); checkRoundEnd();
+      }
     }
   }
 
