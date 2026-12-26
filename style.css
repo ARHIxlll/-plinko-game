@@ -161,7 +161,6 @@ html, body {
   0%, 100% { transform: scale(0.95); opacity: 0.85; }
   50% { transform: scale(1.04); opacity: 1; }
 }
-
 .bottom-cta {
   padding: 12px 16px 18px;
   background: #14072b;
@@ -181,6 +180,7 @@ html, body {
   box-shadow: 0 0 14px rgba(255, 234, 0, 0.35), inset 0 0 10px rgba(255, 234, 0, 0.15);
 }
 .btn-gold:active { transform: scale(0.98); }
+.btn-gold:disabled, .btn-outline:disabled { opacity: 0.45; pointer-events: none; }
 
 .btn-outline {
   padding: 10px 14px;
@@ -252,7 +252,6 @@ html, body {
   font-weight: 800;
   margin-bottom: 10px;
 }
-
 .lb-list { display: flex; flex-direction: column; gap: 6px; }
 .lb-row {
   display: flex;
@@ -285,9 +284,18 @@ html, body {
   text-align: center;
 }
 .super-title { font-weight: 900; font-size: 15px; color: #fff; }
-.super-desc { font-size: 12px; color: #b69ee6; margin: 4px 0 10px; }
+.super-desc { font-size: 12px; color: #b69ee6; margin: 4px 0 8px; }
+.active-boosts {
+  background: #231047;
+  border: 1px solid #00f0ff;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #00f0ff;
+  margin-bottom: 8px;
+}
 
-/* Игровая арена с жесткой фиксацией пропорций */
 .arena-wrap {
   flex: 1;
   width: 100%;
@@ -337,7 +345,10 @@ canvas {
   background: #231047; border: 1.5px solid #ffea00; color: #fff;
   border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800;
 }
-.en-stat { font-size: 15px; font-weight: 900; color: #ffea00; display: flex; align-items: center; gap: 5px; }
+.en-stat {
+  font-size: 15px; font-weight: 900; color: #ffea00; display: flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 8px; border: 1.5px solid transparent; transition: all 0.2s;
+}
 .plus-sq {
   width: 24px; height: 24px; border-radius: 6px;
   background: #2b1557; border: 1.5px solid #00f0ff; color: #fff; font-weight: 900;
@@ -369,31 +380,38 @@ canvas {
 .up-card.legend { background: linear-gradient(180deg, #5c4308 0%, #2e2003 100%); border-color: #ffd600; box-shadow: 0 0 18px rgba(255, 214, 0, 0.45); }
 .up-card.legend .uc-tag { background: linear-gradient(90deg, #ffab00, #ffd600); color: #1a1000; }
 
+.hint-row { display: flex; gap: 6px; align-items: center; }
 .hint-strip {
   background: #220f47; border: 1.5px solid #6b42b8; border-radius: 10px;
-  padding: 8px; text-align: center; font-size: 12px; font-weight: 900; color: #fff;
+  padding: 8px; text-align: center; font-size: 11px; font-weight: 900; color: #fff;
+}
+.btn-cancel {
+  background: #3b1338; border: 1.5px solid #ff3b6b; color: #ff80a0;
+  border-radius: 10px; padding: 8px 10px; font-size: 11px; font-weight: 900; white-space: nowrap;
 }
 
 .play-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.mult-btn {
-  background: #231047; border: 1.5px solid #ffea00; color: #ffea00;
-  font-weight: 900; font-size: 13px; padding: 7px 10px; border-radius: 8px;
+.mult-badge {
+  background: #231047; border: 1.5px solid #6b42b8; color: #b69ee6;
+  font-weight: 900; font-size: 11px; padding: 7px 8px; border-radius: 8px;
 }
+.mult-badge.has-bonus { border-color: #ffea00; color: #ffea00; box-shadow: 0 0 10px rgba(255, 234, 0, 0.35); }
 .prog-wrap {
   flex: 1; height: 28px; background: #120626; border: 2px solid #5c32a8;
-  border-radius: 10px; position: relative; overflow: hidden;
+  border-radius: 10px; position: relative; overflow: hidden; transition: border-color 0.2s;
 }
-.prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b800e6, #ff6600); transition: width 0.15s; }
+.prog-wrap.goal-met { border-color: #00ff88; box-shadow: 0 0 12px rgba(0, 255, 136, 0.4); }
+.prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b800e6, #ff6600); transition: width 0.22s ease-out; }
+.prog-wrap.goal-met .prog-fill { background: linear-gradient(90deg, #00b09b, #00ff88); }
 .prog-txt {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 900; color: #ffea00; text-shadow: 0 1px 2px #000;
 }
 .bolt-badge {
   background: #1e1042; border: 1.5px solid #00f0ff; color: #00f0ff;
-  font-weight: 900; font-size: 13px; padding: 6px 8px; border-radius: 8px;
+  font-weight: 900; font-size: 13px; padding: 6px 8px; border-radius: 8px; transition: all 0.2s;
 }
 .tap-hint { text-align: center; font-size: 11px; font-weight: 800; color: #b69ee6; }
-
 .modal {
   display: none; position: fixed; inset: 0; background: rgba(8, 2, 18, 0.9);
   z-index: 50; justify-content: center; align-items: center; padding: 16px;
@@ -429,35 +447,40 @@ canvas {
   padding: 5px 10px; border-radius: 7px; font-weight: 800; font-size: 11px;
   background: #1a0b36; border: 1px solid #ffea00; color: #ffea00;
 }
-/* Подсветка кнопки Пересдать 2 ⚡ */
-.reroll-glow {
-  border-color: #00f0ff;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.55), inset 0 0 8px rgba(0, 240, 255, 0.25);
+
+.en-glow, .reroll-glow {
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6), inset 0 0 8px rgba(0, 240, 255, 0.25);
   animation: pulseReroll 1.6s infinite ease-in-out;
 }
-.reroll-dim {
+.en-dim, .reroll-dim {
   opacity: 0.42;
-  border-color: #4e268c;
+  border-color: #4e268c !important;
   box-shadow: none;
   animation: none;
 }
 @keyframes pulseReroll {
-  0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
-  50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.85); }
+  0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.45); }
+  50% { box-shadow: 0 0 18px rgba(0, 240, 255, 0.9); }
 }
 
-/* Колесо удачи */
+.wheel-stage { position: relative; width: 124px; height: 132px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.wheel-pointer { color: #ffea00; font-size: 18px; line-height: 1; text-shadow: 0 0 8px #ffea00; z-index: 2; margin-bottom: -4px; }
 .wheel-box {
-  width: 110px;
-  height: 110px;
-  margin: 0 auto 12px;
+  width: 114px;
+  height: 114px;
   border-radius: 50%;
-  background: radial-gradient(circle, #4b1d8c, #180a33);
+  background: conic-gradient(from 0deg, #4b1d8c 0deg 60deg, #240d4a 60deg 120deg, #5e22b0 120deg 180deg, #1d0a3b 180deg 240deg, #4b1d8c 240deg 300deg, #240d4a 300deg 360deg);
   border: 4px solid #ffea00;
-  box-shadow: 0 0 22px rgba(255, 234, 0, 0.5);
+  box-shadow: 0 0 22px rgba(255, 234, 0, 0.5), inset 0 0 15px rgba(0, 240, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 46px;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wheel-box.win-pop {
+  border-color: #00f0ff;
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.95), inset 0 0 18px rgba(255, 234, 0, 0.5);
+  transform: scale(1.08) !important;
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
 }
