@@ -484,3 +484,5 @@ canvas {
   transform: scale(1.08) !important;
   transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
 }
+.reroll-glow .reroll-cost { color: #ffea00; text-shadow: 0 0 8px rgba(255, 234, 0, 0.7); }
+.reroll-dim .reroll-cost { color: #8c73bd; text-shadow: none; }
