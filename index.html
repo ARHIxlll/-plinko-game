@@ -11,7 +11,7 @@
       document.head.appendChild(s);
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 
@@ -55,7 +55,7 @@
           <div class="badge-icon">🏅</div>
           <div>
             <div class="gold-txt">Спринт-Турнир (30 мин)</div>
-            <div class="sub-txt">В зачёт лучший забег • Рестарт без лимита</div>
+            <div class="sub-txt">В зачёт лучший забег • Рестарт в настройках</div>
           </div>
         </div>
         <div class="timer-strip">⏱ До конца турнира: <span id="tTimer">30:00</span></div>
@@ -91,12 +91,13 @@
       </div>
 
       <div class="super-box">
-        <div class="super-title">Супер старт и Шлейфы</div>
-        <div class="super-desc">Усиль шар или выбери визуальный след (Тест: всё бесплатно)</div>
-        <div class="flex-gap">
+        <div class="super-title">Бонусы, Шлейфы и Колесо</div>
+        <div class="super-desc">Крути колесо удачи или выбери визуальный след</div>
+        <div class="flex-gap mb-8">
           <button id="btnSup" class="btn-outline flex-1" onclick="buySuper()">⭐ Золотой (Бесплатно)</button>
           <button class="btn-outline flex-1" onclick="oM('mShop')">✨ Шлейфы</button>
         </div>
+        <button id="btnWheel" class="btn-gold full-w" onclick="oM('mWheel')">🎡 КОЛЕСО УДАЧИ (ТЕСТ)</button>
       </div>
     </div>
 
@@ -123,7 +124,7 @@
       <div class="en-row">
         <button class="btn-mini" onclick="oM('mBon')">Бонусы</button>
         <div class="en-stat"><span id="enVal">2</span> ⚡ <button class="plus-sq" onclick="oM('mBon')">+</button></div>
-        <button class="btn-mini" onclick="rerollCards()">Пересдать <span class="red-txt">2 ⚡</span></button>
+        <button id="btnReroll" class="btn-mini reroll-glow" onclick="rerollCards()">Пересдать <span class="red-txt">2 ⚡</span></button>
       </div>
       <div id="cardsRow" class="cards-row"></div>
       <div id="upHint" class="hint-strip">❓ ВЫБЕРИ АПГРЕЙД ПЕРЕД СТАРТОМ</div>
@@ -165,7 +166,17 @@
       <div class="saved-txt" id="resSub">Прогресс сохранен в облако</div>
       <button class="btn-gold full-w mb-8" id="resBtn">ПРОДОЛЖИТЬ</button>
       <button class="btn-outline full-w hidden" id="resSaveBtn" onclick="rescueRound()">⚡ +1 Золотой шар и шанс (Тест: 0 ⭐)</button>
-      <button class="btn-outline full-w hidden" id="resRestartBtn" onclick="cM('mRes');startGame()">🔄 РЕСТАРТ ТУРНИРА</button>
+    </div>
+  </div>
+
+  <div id="mWheel" class="modal">
+    <div class="modal-card">
+      <h3 class="gold-txt mb-10">🎡 КОЛЕСО УДАЧИ</h3>
+      <p class="sub-txt mb-10">Режим теста: крути без ограничений!</p>
+      <div id="wheelBox" class="wheel-box mb-12">🎁</div>
+      <div id="wheelRes" class="gold-txt mb-10" style="font-weight:900;min-height:20px;"></div>
+      <button id="btnSpin" class="btn-gold full-w mb-8" onclick="spinWheel()">КРУТИТЬ КОЛЕСО</button>
+      <button class="btn-outline full-w" onclick="cM('mWheel')">Закрыть</button>
     </div>
   </div>
 
@@ -216,6 +227,7 @@
       </div>
       <button id="btnAud" class="btn-outline full-w mb-8" onclick="toggleAudio()">Звуки: ВКЛ</button>
       <button id="btnSnd" class="btn-outline full-w mb-8" onclick="toggleVibro()">Виброотклик: ВКЛ</button>
+      <button class="btn-outline full-w mb-8" onclick="cM('mSet');startGame()">🔄 Рестарт турнира / забега</button>
       <button class="btn-outline full-w" onclick="cM('mSet')">Закрыть</button>
     </div>
   </div>
@@ -226,14 +238,13 @@
       <div class="rules-list">
         <p>1. Строй рельсы и ставь магниты U — собирай «фарм-коробки» для огромных комбо.</p>
         <p>2. У каждого шара 45 ударов прочности: чем сильнее он краснеет, тем ближе взрыв.</p>
-        <p>3. Выполняй миссию «Снайпер» (15 попаданий в слот с мишенью ◎) для получения легендарного апгрейда!</p>
-        <p>4. <b>Турнир 30 мин:</b> в топ идёт твой лучший забег за полчаса. Не повезло — жми Рестарт!</p>
+        <p>3. Портал-лунка (в Бесконечности и Хаосе) возвращает шар наверх до 4 раз подряд!</p>
+        <p>4. <b>Турнир 30 мин:</b> в топ идёт твой лучший забег за полчаса. Рестарт доступен в Настройках ⚙️</p>
       </div>
       <button class="btn-gold full-w" onclick="cM('mInf')">ПОНЯТНО</button>
     </div>
   </div>
 
-  <script src="game.js?v=30"></script>
+  <script src="game.js?v=40"></script>
 </body>
 </html>
-
