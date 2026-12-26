@@ -11,7 +11,7 @@
       document.head.appendChild(s);
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=40">
+  <link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 
@@ -55,12 +55,13 @@
           <div class="badge-icon">🏅</div>
           <div>
             <div class="gold-txt">Спринт-Турнир (30 мин)</div>
-            <div class="sub-txt">В зачёт лучший забег • Рестарт в настройках</div>
+            <div class="sub-txt">В зачёт лучший забег • Рестарт в паузе ⚙️ во время игры</div>
           </div>
         </div>
         <div class="timer-strip">⏱ До конца турнира: <span id="tTimer">30:00</span></div>
         <div id="lbList" class="lb-list"></div>
       </div>
+
       <div id="boxE" class="panel-box hidden">
         <div class="league-head">
           <div class="badge-icon">♾️</div>
@@ -93,6 +94,7 @@
       <div class="super-box">
         <div class="super-title">Бонусы, Шлейфы и Колесо</div>
         <div class="super-desc">Крути колесо удачи или выбери визуальный след</div>
+        <div id="activeBoostsRow" class="active-boosts hidden"></div>
         <div class="flex-gap mb-8">
           <button id="btnSup" class="btn-outline flex-1" onclick="buySuper()">⭐ Золотой (Бесплатно)</button>
           <button class="btn-outline flex-1" onclick="oM('mShop')">✨ Шлейфы</button>
@@ -116,27 +118,30 @@
       <canvas id="cv" width="380" height="480"></canvas>
       <div id="rndBanner" class="rnd-banner hidden">
         <div class="rb-title" id="rbTitle">Раунд 1</div>
-        <div class="rb-goal">Цель: <span id="rbGoal">10 000</span> ✔️</div>
+        <div class="rb-goal">Цель: <span id="rbGoal">8 000</span> ✔️</div>
         <div class="rb-sub" id="rbSub"></div>
       </div>
     </div>
     <div id="panUp" class="bot-panel">
       <div class="en-row">
         <button class="btn-mini" onclick="oM('mBon')">Бонусы</button>
-        <div class="en-stat"><span id="enVal">2</span> ⚡ <button class="plus-sq" onclick="oM('mBon')">+</button></div>
+        <div id="enStatBox" class="en-stat en-glow"><span id="enVal">2</span> ⚡ <button class="plus-sq" onclick="oM('mBon')">+</button></div>
         <button id="btnReroll" class="btn-mini reroll-glow" onclick="rerollCards()">Пересдать <span class="red-txt">2 ⚡</span></button>
       </div>
       <div id="cardsRow" class="cards-row"></div>
-      <div id="upHint" class="hint-strip">❓ ВЫБЕРИ АПГРЕЙД ПЕРЕД СТАРТОМ</div>
+      <div class="hint-row">
+        <div id="upHint" class="hint-strip flex-1">❓ ВЫБЕРИ АПГРЕЙД ПЕРЕД СТАРТОМ</div>
+        <button id="btnCancelPlace" class="btn-cancel hidden" onclick="cancelPlace()">↩️ Отмена</button>
+      </div>
     </div>
     <div id="panPlay" class="bot-panel hidden">
       <div class="play-bar">
-        <button class="mult-btn" onclick="cycleMult()">◀ <span id="multTxt">1X</span> ▶</button>
-        <div class="prog-wrap">
+        <div class="mult-badge" id="multBox">БОНУС <span id="multTxt">x1</span></div>
+        <div class="prog-wrap" id="progWrap">
           <div id="progFill" class="prog-fill"></div>
-          <div class="prog-txt"><span id="scCur">0</span> / <span id="scGoal">10 000</span></div>
+          <div class="prog-txt"><span id="scCur">0</span> / <span id="scGoal">8 000</span></div>
         </div>
-        <div class="bolt-badge">⚡<span id="enBadge">2</span></div>
+        <div id="boltBadge" class="bolt-badge en-glow">⚡<span id="enBadge">2</span></div>
       </div>
       <div class="tap-hint" id="playHint">ТАПНИ ПО ПОЛЮ — ВЫСТРЕЛ</div>
     </div>
@@ -145,9 +150,9 @@
   <div id="mGoal" class="modal">
     <div class="modal-card">
       <div class="res-header">ЦЕЛИ И МИССИЯ</div>
-      <div class="res-row"><span>Основная цель:</span><b class="gold-txt" id="gMain">10 000 ✔️</b></div>
-      <div class="res-row"><span>Доп. цель 1 (+1 ⚡):</span><b class="cyan-txt" id="gBonus1">30 000</b></div>
-      <div class="res-row"><span>Доп. цель 2 (+2 ⚡):</span><b class="cyan-txt" id="gBonus2">100 000</b></div>
+      <div class="res-row"><span>Основная цель:</span><b class="gold-txt" id="gMain">8 000 ✔️</b></div>
+      <div class="res-row"><span>Доп. цель 1 (+1 ⚡):</span><b class="cyan-txt" id="gBonus1">24 000</b></div>
+      <div class="res-row"><span>Доп. цель 2 (+2 ⚡):</span><b class="cyan-txt" id="gBonus2">80 000</b></div>
       <div class="res-banner mt-10" id="gMisName">Миссия: «Снайпер»</div>
       <div class="sub-txt mb-12" id="gMisDesc">Попади в отмеченный слот 15 раз (0/15)</div>
       <button class="btn-gold full-w" onclick="cM('mGoal')">ВЕРНУТЬСЯ</button>
@@ -173,10 +178,13 @@
     <div class="modal-card">
       <h3 class="gold-txt mb-10">🎡 КОЛЕСО УДАЧИ</h3>
       <p class="sub-txt mb-10">Режим теста: крути без ограничений!</p>
-      <div id="wheelBox" class="wheel-box mb-12">🎁</div>
-      <div id="wheelRes" class="gold-txt mb-10" style="font-weight:900;min-height:20px;"></div>
+      <div class="wheel-stage mb-12">
+        <div class="wheel-pointer">▼</div>
+        <div id="wheelBox" class="wheel-box">🎁</div>
+      </div>
+      <div id="wheelRes" class="gold-txt mb-10" style="font-weight:900;min-height:22px;"></div>
       <button id="btnSpin" class="btn-gold full-w mb-8" onclick="spinWheel()">КРУТИТЬ КОЛЕСО</button>
-      <button class="btn-outline full-w" onclick="cM('mWheel')">Закрыть</button>
+      <button id="btnCloseWheel" class="btn-outline full-w" onclick="cM('mWheel')">Закрыть</button>
     </div>
   </div>
 
@@ -227,7 +235,7 @@
       </div>
       <button id="btnAud" class="btn-outline full-w mb-8" onclick="toggleAudio()">Звуки: ВКЛ</button>
       <button id="btnSnd" class="btn-outline full-w mb-8" onclick="toggleVibro()">Виброотклик: ВКЛ</button>
-      <button class="btn-outline full-w mb-8" onclick="cM('mSet');startGame()">🔄 Рестарт турнира / забега</button>
+      <button id="btnSetRestart" class="btn-outline full-w mb-8 hidden" onclick="cM('mSet');startGame()">🔄 Рестарт турнира / забега</button>
       <button class="btn-outline full-w" onclick="cM('mSet')">Закрыть</button>
     </div>
   </div>
@@ -236,15 +244,15 @@
     <div class="modal-card">
       <h3 class="gold-txt mb-10">ПРАВИЛА ИГРЫ</h3>
       <div class="rules-list">
-        <p>1. Строй рельсы и ставь магниты U — собирай «фарм-коробки» для огромных комбо.</p>
-        <p>2. У каждого шара 45 ударов прочности: чем сильнее он краснеет, тем ближе взрыв.</p>
+        <p>1. Строй рельсы, ставь магниты U и множители x2/x4 на лунки для огромных комбо.</p>
+        <p>2. У каждого шара 45 ударов прочности: при перегреве он взрывается с бонусом +1500.</p>
         <p>3. Портал-лунка (в Бесконечности и Хаосе) возвращает шар наверх до 4 раз подряд!</p>
-        <p>4. <b>Турнир 30 мин:</b> в топ идёт твой лучший забег за полчаса. Рестарт доступен в Настройках ⚙️</p>
+        <p>4. <b>Турнир 30 мин:</b> в топ идёт твой лучший забег за полчаса. Рестарт доступен в паузе ⚙️</p>
       </div>
       <button class="btn-gold full-w" onclick="cM('mInf')">ПОНЯТНО</button>
     </div>
   </div>
 
-  <script src="game.js?v=40"></script>
+  <script src="game.js?v=41"></script>
 </body>
 </html>
