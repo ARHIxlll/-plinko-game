@@ -27,26 +27,36 @@
 <body>
 
   <div id="s0" class="scr on">
-    <div class="top-bar">
+    <div class="bg-orbs" aria-hidden="true">
+      <span class="bg-orb o1"></span>
+      <span class="bg-orb o2"></span>
+      <span class="bg-orb o3"></span>
+      <span class="bg-orb o4"></span>
+    </div>
+    <div class="top-bar glass-bar">
       <button class="ico-btn" onclick="oM('mSet')">⚙️</button>
       <div class="pill-bar">⭐ <span id="st0">100</span></div>
       <button class="ico-btn" onclick="oM('mInf')">ℹ️</button>
     </div>
     <div class="splash-hero">
       <div class="logo-wrap">
+        <div class="logo-pill">⚡ НЕОНОВАЯ АРКАДА ⚡</div>
         <div class="logo-big">ШАР ПАДАЕТ<br>ВНИЗ</div>
         <div class="logo-sub">КОНСТРУКТОР</div>
       </div>
       <div class="orb-showcase">
+        <div class="orb-halo"></div>
+        <div class="orb-ring-outer"></div>
         <div class="orb-ring"></div>
         <div class="orb-core"></div>
       </div>
     </div>
-    <div class="bottom-cta">
-      <button class="btn-gold mb-8" onclick="toLobby()">ИГРАТЬ</button>
-      <button class="btn-outline full-w" onclick="shareGame()">📣 Бросить вызов другу</button>
+    <div class="bottom-cta glass-cta">
+      <button class="btn-play-3d mb-10" onclick="toLobby()">▶ ИГРАТЬ</button>
+      <button class="btn-share-3d full-w" onclick="shareGame()">📣 Бросить вызов другу</button>
     </div>
   </div>
+
 
   <div id="s1" class="scr">
     <div class="top-bar">
