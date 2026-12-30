@@ -11,7 +11,10 @@
       document.head.appendChild(s);
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=41">
+  <!-- Для реальной рекламы AdsGram: раскомментируй строку ниже и впиши свой blockId в game.js
+  <script src="https://adsgram.ai"></script>
+  -->
+  <link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
 
@@ -90,16 +93,15 @@
           <div>🏆 Рекорд Хаоса: <b id="chaosBest" class="gold-txt">0</b></div>
         </div>
       </div>
-
       <div class="super-box">
         <div class="super-title">Бонусы, Шлейфы и Колесо</div>
-        <div class="super-desc">Крути колесо удачи или выбери визуальный след</div>
+        <div class="super-desc">Крути колесо удачи или открой эффектные шлейфы</div>
         <div id="activeBoostsRow" class="active-boosts hidden"></div>
         <div class="flex-gap mb-8">
-          <button id="btnSup" class="btn-outline flex-1" onclick="buySuper()">⭐ Золотой (Бесплатно)</button>
+          <button id="btnSup" class="btn-outline flex-1" onclick="buySuper()">🎬 Золотой старт</button>
           <button class="btn-outline flex-1" onclick="oM('mShop')">✨ Шлейфы</button>
         </div>
-        <button id="btnWheel" class="btn-gold full-w" onclick="oM('mWheel')">🎡 КОЛЕСО УДАЧИ (ТЕСТ)</button>
+        <button id="btnWheel" class="btn-gold full-w" onclick="oM('mWheel')">🎡 КОЛЕСО УДАЧИ</button>
       </div>
     </div>
 
@@ -126,7 +128,7 @@
       <div class="en-row">
         <button class="btn-mini" onclick="oM('mBon')">Бонусы</button>
         <div id="enStatBox" class="en-stat en-glow"><span id="enVal">2</span> ⚡ <button class="plus-sq" onclick="oM('mBon')">+</button></div>
-           <button id="btnReroll" class="btn-mini reroll-glow" onclick="rerollCards()">Пересдать <span class="reroll-cost">2 ⚡</span></button>
+        <button id="btnReroll" class="btn-mini reroll-glow" onclick="rerollCards()">Пересдать <span class="reroll-cost">2 ⚡</span></button>
       </div>
       <div id="cardsRow" class="cards-row"></div>
       <div class="hint-row">
@@ -170,24 +172,23 @@
       <div class="res-total"><span>Общий счет:</span><b id="resTot" class="gold-txt">0</b></div>
       <div class="saved-txt" id="resSub">Прогресс сохранен в облако</div>
       <button class="btn-gold full-w mb-8" id="resBtn">ПРОДОЛЖИТЬ</button>
-      <button class="btn-outline full-w hidden" id="resSaveBtn" onclick="rescueRound()">⚡ +1 Золотой шар и шанс (Тест: 0 ⭐)</button>
+      <button class="btn-outline full-w hidden" id="resSaveBtn" onclick="watchRescueAd()">🎬 Спасти забег (Золотой шар 100%)</button>
     </div>
   </div>
 
   <div id="mWheel" class="modal">
     <div class="modal-card">
       <h3 class="gold-txt mb-10">🎡 КОЛЕСО УДАЧИ</h3>
-      <p class="sub-txt mb-10">Режим теста: крути без ограничений!</p>
+      <p id="wheelSub" class="sub-txt mb-10">1 бесплатный прокрут раз в 24 часа</p>
       <div class="wheel-stage mb-12">
         <div class="wheel-pointer">▼</div>
         <div id="wheelBox" class="wheel-box">🎁</div>
       </div>
       <div id="wheelRes" class="gold-txt mb-10" style="font-weight:900;min-height:22px;"></div>
-      <button id="btnSpin" class="btn-gold full-w mb-8" onclick="spinWheel()">КРУТИТЬ КОЛЕСО</button>
+      <button id="btnSpin" class="btn-gold full-w mb-8" onclick="spinWheel()">КРУТИТЬ БЕСПЛАТНО</button>
       <button id="btnCloseWheel" class="btn-outline full-w" onclick="cM('mWheel')">Закрыть</button>
     </div>
   </div>
-
   <div id="mDaily" class="modal">
     <div class="modal-card">
       <h3 class="gold-txt mb-10">📅 ИСПЫТАНИЯ ДНЯ</h3>
@@ -200,8 +201,8 @@
   <div id="mBon" class="modal">
     <div class="modal-card">
       <h3 class="gold-txt mb-10">БОНУСЫ И ЭНЕРГИЯ</h3>
-      <p class="sub-txt mb-12">Пополни энергию для пересдачи карт или буста.</p>
-      <button class="btn-gold full-w mb-8" onclick="en+=3;updUI();cM('mBon')">⚡ +3 ЭНЕРГИИ БЕСПЛАТНО</button>
+      <p class="sub-txt mb-12">Посмотри короткую рекламу и получи энергию для пересдачи карт.</p>
+      <button class="btn-gold full-w mb-8" onclick="watchEnergyAd()">🎬 +3 ЭНЕРГИИ ЗА РЕКЛАМУ</button>
       <button class="btn-outline full-w" onclick="cM('mBon')">Закрыть</button>
     </div>
   </div>
@@ -209,7 +210,7 @@
   <div id="mShop" class="modal">
     <div class="modal-card">
       <h3 class="gold-txt mb-10">МАГАЗИН ШЛЕЙФОВ</h3>
-      <p class="sub-txt mb-10">Режим теста: все шлейфы открыты бесплатно</p>
+      <p class="sub-txt mb-10">Открывай уникальные шлейфы за просмотры рекламы</p>
       <div id="trailList" class="trail-list mb-12"></div>
       <button class="btn-outline full-w" onclick="cM('mShop')">Закрыть</button>
     </div>
@@ -236,7 +237,27 @@
       <button id="btnAud" class="btn-outline full-w mb-8" onclick="toggleAudio()">Звуки: ВКЛ</button>
       <button id="btnSnd" class="btn-outline full-w mb-8" onclick="toggleVibro()">Виброотклик: ВКЛ</button>
       <button id="btnSetRestart" class="btn-outline full-w mb-8 hidden" onclick="cM('mSet');startGame()">🔄 Рестарт турнира / забега</button>
+      <button id="btnAdminOpen" class="btn-outline full-w mb-8 hidden" style="border-color:#ff4dff;color:#ff4dff;" onclick="oM('mAdmin')">👑 Админ-панель</button>
       <button class="btn-outline full-w" onclick="cM('mSet')">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="mAdmin" class="modal">
+    <div class="modal-card">
+      <h3 class="pink-txt mb-10">👑 АДМИН-ПАНЕЛЬ</h3>
+      <p class="sub-txt mb-10">ID: <span id="admIdTxt"></span></p>
+      <button class="btn-outline full-w mb-8" onclick="admUnlockAll()">✨ Открыть все шлейфы (вкл. Топ)</button>
+      <button class="btn-outline full-w mb-8" onclick="admAddBoosts()">⚡ +5000 ⭐ и стартовые бусты</button>
+      <button class="btn-outline full-w mb-8" onclick="admResetWheel()">🎡 Сбросить таймер колеса (24ч)</button>
+      <button class="btn-outline full-w" onclick="cM('mAdmin')">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="mAdMock" class="modal">
+    <div class="modal-card">
+      <div class="res-header">РЕКЛАМНЫЙ БЛОК</div>
+      <div class="res-banner" id="adMockTitle">Загрузка рекламы...</div>
+      <p class="sub-txt mb-12" id="adMockTimer">Подожди 3 сек для получения награды</p>
     </div>
   </div>
 
@@ -244,15 +265,15 @@
     <div class="modal-card">
       <h3 class="gold-txt mb-10">ПРАВИЛА ИГРЫ</h3>
       <div class="rules-list">
-        <p>1. Строй рельсы, ставь магниты U и множители x2/x4 на лунки для огромных комбо.</p>
-        <p>2. У каждого шара 45 ударов прочности: при перегреве он взрывается с бонусом +1500.</p>
-        <p>3. Портал-лунка (в Бесконечности и Хаосе) возвращает шар наверх до 4 раз подряд!</p>
+        <p>1. Строй рельсы, ставь магниты и множители x2/x4 на лунки для огромных комбо.</p>
+        <p>2. Магнит работает циклами: притягивает шары, а затем отпускает вниз.</p>
+        <p>3. У каждого шара 45 ударов прочности: при перегреве он взрывается с бонусом +1500.</p>
         <p>4. <b>Турнир 30 мин:</b> в топ идёт твой лучший забег за полчаса. Рестарт доступен в паузе ⚙️</p>
       </div>
       <button class="btn-gold full-w" onclick="cM('mInf')">ПОНЯТНО</button>
     </div>
   </div>
 
-  <script src="game.js?v=41"></script>
+  <script src="game.js?v=42"></script>
 </body>
 </html>
