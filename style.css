@@ -82,6 +82,7 @@ html, body {
 
 .ammo-capsule {
   flex: 1;
+  min-width: 0;
   height: 36px;
   background: #1a0c36;
   border: 2px solid #6b42b8;
@@ -89,18 +90,28 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   padding: 0 10px;
+  overflow: hidden;
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
 }
 .ball-dot {
   width: 20px;
   height: 20px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #70f3ff, #0077ff 70%, #003399);
   border: 1.5px solid #b8f9ff;
   box-shadow: 0 0 6px #00e5ff;
 }
+.ammo-more {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffea00;
+  flex-shrink: 0;
+  text-shadow: 0 1px 2px #000;
+}
+
 .ball-dot.gold {
   background: radial-gradient(circle at 35% 30%, #fff799, #ffaa00 70%, #b35900);
   border: 1.5px solid #fff0b3;
