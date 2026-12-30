@@ -155,9 +155,11 @@ function shareGame() {
   const best = Math.max(save.bestT, save.bestE, save.bestC).toLocaleString('ru-RU');
   const txt = encodeURIComponent('🔥 Мой рекорд в «Шар падает вниз»: ' + best + ' очков! Сможешь побить?');
   const url = encodeURIComponent(window.location.href);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me' + url + '&text=' + txt);
-  else alert(decodeURIComponent(txt));
+  const shareLink = 'https://' + 't.me/share/url?url=' + url + '&text=' + txt;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(shareLink);
+  else window.open(shareLink, '_blank');
 }
+
 function goScr(id) {
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
