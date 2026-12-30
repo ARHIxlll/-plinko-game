@@ -478,7 +478,7 @@ setInterval(() => {
 }, 1000);
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 // Сбалансированная кривая очков: плавный рост без непроходимых стен на высоких раундах
-const goalsT =;
+const goalsT = new Array(7500, 14000, 23000, 35000, 52000, 75000, 105000, 145000, 195000, 260000, 340000, 440000);
 let rnd = 1, rGoal = 7500, rScore = 0, totScore = 0, en = 2, shields = 3, shake = 0, cannonRecoil = 0;
 let phase = 'UPGRADE', selCardIdx = -1, selectTargetType = '', bonusEn1 = false, bonusEn2 = false;
 let activeCtrl = 'auto', splitNext = false, goldRain = false, dragging = false;
@@ -486,10 +486,11 @@ let questSlot = -1, questDone = false, questBonus = 3000, wallShape = 0;
 let sniperHits = 0, sniperNeed = 15, missionRewardPending = false, endTimer = null;
 let ammoQueue = [], currentShots = [], balls = [], pegs = [];
 let rails = [], fieldMagnets = [], sideBumpers = [], floatTexts = [], sparks = [], shockwaves = [], cards = [];
-let slots =;
-let slotMults =;
-let slotFlash =;
-let slotPortals =;
+let slots = new Array(1000, 5000, 0, 6000, 0, 5000, 1000);
+let slotMults = new Array(1, 1, 1, 1, 1, 1, 1);
+let slotFlash = new Array(0, 0, 0, 0, 0, 0, 0);
+let slotPortals = new Array(0, 0, 0, 0, 0, 0, 0);
+
 let cannon = { x: 190, dir: 1, speed: 2.1, minX: 66, maxX: 314 };
 
 const upgradePool = [
@@ -555,10 +556,11 @@ function startGame() {
   if (save.bonusStartMagnet) fieldMagnets.push({ x: cv.width / 2, y: 230, r: 58, born: performance.now() });
   save.bonusStartShield = 0; save.bonusStartMagnet = false; save.bonusStartEnergy = 0; saveGame();
   sniperHits = 0; missionRewardPending = false;
-  slots =;
-  slotMults =;
-  slotFlash =;
-  slotPortals =;
+    slots = new Array(1000, 5000, 0, 6000, 0, 5000, 1000);
+  slotMults = new Array(1, 1, 1, 1, 1, 1, 1);
+  slotFlash = new Array(0, 0, 0, 0, 0, 0, 0);
+  slotPortals = new Array(0, 0, 0, 0, 0, 0, 0);
+
   ammoQueue = ['N', 'N', 'N', 'N', 'N'];
   if (superActive) ammoQueue.push('G');
   balls = []; floatTexts = []; sparks = []; shockwaves = [];
