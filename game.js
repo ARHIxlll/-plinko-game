@@ -7,7 +7,7 @@ const userName = tgUser.first_name || 'Игрок';
 const ADMIN_ID = '930626755';
 const isAdmin = userId === ADMIN_ID;
 
-const ADSGRAM_BLOCK_ID = '';
+const ADSGRAM_BLOCK_ID = '69095';
 const SAVE_KEY = 'luck_user_' + userId;
 
 const defSave = {
