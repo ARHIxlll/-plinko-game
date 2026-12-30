@@ -80,9 +80,9 @@ let adBusy = false;
 function watchAd(title, onReward) {
   if (adBusy) return;
   adBusy = true;
-  if (ADSGRAM_BLOCK_ID && window.Adsgram) {
+    if (ADSGRAM_BLOCK_ID && window.Adsgram && isAdmin) {
     try {
-            const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID, debug: isAdmin });
+      const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
 
       AdController.show().then(() => {
         adBusy = false;
