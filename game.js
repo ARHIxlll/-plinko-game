@@ -153,11 +153,12 @@ function setCtrl(c) { save.ctrl = c; saveGame(); updStars(); }
 function shareGame() {
   const best = Math.max(save.bestT, save.bestE, save.bestC).toLocaleString('ru-RU');
   const msg = '🔥 Мой рекорд в «Шар падает вниз»: ' + best + ' очков! Сможешь побить?';
-  const appUrl = window.location.origin + window.location.pathname;
-  const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(appUrl) + '&text=' + encodeURIComponent(msg);
+  const botUrl = 'https://' + 't.me/ball_drop_game_bot';
+  const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(botUrl) + '&text=' + encodeURIComponent(msg);
   if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
   else window.open(shareUrl, '_blank');
 }
+
 function goScr(id) {
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
