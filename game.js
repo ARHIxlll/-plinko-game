@@ -82,7 +82,8 @@ function watchAd(title, onReward) {
   adBusy = true;
   if (ADSGRAM_BLOCK_ID && window.Adsgram) {
     try {
-      const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+            const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID, debug: isAdmin });
+
       AdController.show().then(() => {
         adBusy = false;
         if (onReward) onReward();
