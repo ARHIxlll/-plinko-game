@@ -80,18 +80,25 @@ let adBusy = false;
 function watchAd(title, onReward) {
   if (adBusy) return;
   adBusy = true;
-  if (ADSGRAM_BLOCK_ID && window.Adsgram) {
+    if (ADSGRAM_BLOCK_ID && window.Adsgram) {
     try {
       const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
       AdController.show().then(() => {
         adBusy = false;
         if (onReward) onReward();
-      }).catch(() => {
+      }).catch((err) => {
         adBusy = false;
+        alert('Ответ AdsGram: ' + JSON.stringify(err));
       });
       return;
-    } catch (e) {}
+    } catch (e) {
+      adBusy = false;
+      alert('Ошибка: ' + e.message);
+    }
+  } else {
+    alert('SDK не загрузился');
   }
+
   const mod = document.getElementById('mAdMock');
   const tEl = document.getElementById('adMockTitle');
   const sEl = document.getElementById('adMockTimer');
