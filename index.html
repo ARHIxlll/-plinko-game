@@ -14,7 +14,15 @@
   <!-- Для реальной рекламы AdsGram: раскомментируй строку ниже и впиши свой blockId в game.js
   <script src="https://adsgram.ai"></script>
   -->
-  <link rel="stylesheet" href="style.css?v=42">
+<script>
+  (function(){
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'style.css?v=' + Date.now();
+    document.head.appendChild(l);
+  })();
+</script>
+
 </head>
 <body>
 
@@ -274,6 +282,13 @@
     </div>
   </div>
 
-  <script src="game.js?v=44"></script>
+  <script>
+    (function(){
+      var g = document.createElement('script');
+      g.src = 'game.js?v=' + Date.now();
+      document.body.appendChild(g);
+    })();
+  </script>
+
 </body>
 </html>
