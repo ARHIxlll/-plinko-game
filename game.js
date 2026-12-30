@@ -680,8 +680,9 @@ function cancelPlace() {
 function pickCard(i) {
   if (phase !== 'UPGRADE' && phase !== 'PLACE') return;
   selCardIdx = i; renderCards(); const c = cards.at(i);
-  if (c.id === 'gold_ball') { if (ammoQueue.length < 9) ammoQueue.push('G'); beginShooting(); }
-  else if (c.id === 'norm_ball') { if (ammoQueue.length < 9) ammoQueue.push('N'); beginShooting(); }
+    if (c.id === 'gold_ball') { ammoQueue.push('G'); beginShooting(); }
+  else if (c.id === 'norm_ball') { ammoQueue.push('N'); beginShooting(); }
+
   else if (c.id === 'split_shot') { splitNext = true; beginShooting(); }
   else if (c.id === 'gold_rain') { goldRain = true; beginShooting(); }
   else if (c.id === 'rail_r' || c.id === 'rail_l') {
@@ -721,10 +722,23 @@ function beginShooting() {
 
 function updUI() {
   const cap = document.getElementById('ammoBox'); cap.innerHTML = '';
-  (phase === 'PLAY' ? currentShots : ammoQueue).forEach(t => {
+  const list = phase === 'PLAY' ? currentShots : ammoQueue;
+  const maxShow = 15;
+  const visible = list.slice(0, maxShow);
+  const overlap = visible.length <= 7 ? 4 : (visible.length <= 10 ? -4 : -9);
+  visible.forEach((t, idx) => {
     const d = document.createElement('div');
-    d.className = 'ball-dot' + (t === 'G' || goldRain ? ' gold' : ''); cap.appendChild(d);
+    d.className = 'ball-dot' + (t === 'G' || goldRain ? ' gold' : '');
+    if (idx > 0) d.style.marginLeft = overlap + 'px';
+    cap.appendChild(d);
   });
+  if (list.length > maxShow) {
+    const more = document.createElement('span');
+    more.className = 'ammo-more';
+    more.innerText = '+' + (list.length - maxShow);
+    cap.appendChild(more);
+  }
+
   document.getElementById('enVal').innerText = en;
   document.getElementById('enBadge').innerText = en;
 
